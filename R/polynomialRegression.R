@@ -1012,8 +1012,7 @@ PolynomialRegressionServer <- function(id, reg_data, input_mode, reset_upload, u
           sprintf(r"{\( n = %i \)}", n),
           br(),
           sprintf(r"{\( k = %i \)}", k)
-        ),
-        p(r"[where \(n\) is the sample size and \(k\) is the degree of the polynomial model.]")
+        )
       )
     })
 
