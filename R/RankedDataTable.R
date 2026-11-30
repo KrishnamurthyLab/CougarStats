@@ -11,8 +11,8 @@ RankedTableOutput <- function(data) {
           ranked_data_wide,
           rownames = FALSE,
           options = list(
-            pageLength = 10,
-            lengthMenu = list(c(10, 25, 50, 100, -1), c("10", "25", "50", "100", "all")),
+            pageLength = 25,
+            lengthMenu = list(c(25, 50, 100, -1), c("25", "50", "100", "all")),
             scrollX = TRUE,
             columnDefs = list(
               list(className = 'dt-center', targets = "_all"),
@@ -60,11 +60,11 @@ rankedDisplayData <- function(data) {
     dplyr::rename_with(~gsub("Rank (.*)", "\\1 Rank", .))
 }
 
-SignedRankTableOutput <- function(data) {
+SignedRankTableOutput <- function(data, samp1Name = "First measurement", samp2Name = "Second measurement") {
   renderUI({
     req(data)
     
-    display_data <- signedRankDisplayData(data)
+    display_data <- signedRankDisplayData(data, samp1Name, samp2Name)
     
     tagList(
       div(
@@ -72,10 +72,10 @@ SignedRankTableOutput <- function(data) {
           display_data,
           rownames = FALSE,
           options = list(
-            pageLength = 10,
+            pageLength = 25,
             lengthMenu = list(
-              c(10, 25, 50, 100, -1),
-              c("10", "25", "50", "100", "all")
+              c(25, 50, 100, -1),
+              c("25", "50", "100", "all")
             ),
             scrollX = TRUE,
             columnDefs = list(
@@ -93,7 +93,7 @@ SignedRankTableOutput <- function(data) {
   })
 }
 
-signedRankDisplayData <- function(data) {
+signedRankDisplayData <- function(data, samp1Name = "First measurement", samp2Name = "Second measurement") {
   df <- if (is.reactive(data)) data() else data
   
   count_decimals <- function(x) {
@@ -123,9 +123,9 @@ signedRankDisplayData <- function(data) {
       AbsDifference = abs(Value)
     ) %>%
     dplyr::select(
-      `Sample 1` = Sample1,
-      `Sample 2` = Sample2,
-      `Difference = (Sample 1 - Sample 2)` = Value,
+      !!samp1Name := Sample1,
+      !!samp2Name := Sample2,
+      !!paste0("Difference = (", samp1Name, " - ", samp2Name, ")") := Value,
       `Absolute Difference` = AbsDifference,
       Rank = Rank,
       `Signed Rank` = SignedRank
