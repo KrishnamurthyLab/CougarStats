@@ -4721,9 +4721,13 @@ statInfrServer <- function(id) {
         req(input$depMeansUplSample1, input$depMeansUplSample2)
         sampBefore <- na.omit(unlist(DepMeansUploadData()[,input$depMeansUplSample1]))
         sampAfter <- na.omit(unlist(DepMeansUploadData()[,input$depMeansUplSample2]))
+        samp1Name <- input$depMeansUplSample1
+        samp2Name <- input$depMeansUplSample2
       } else if(input$dataTypeDependent == 'Enter Raw Data') {
         sampBefore <- createNumLst(input$before)
         sampAfter <- createNumLst(input$after)
+        samp1Name <- "First measurement"
+        samp2Name <- "Second measurement"
       }
       
       dat$before <- sampBefore
@@ -4733,6 +4737,8 @@ statInfrServer <- function(id) {
       dat$dbar <- sum(dat$d) / dat$n
       dat$sd <- sqrt(sum((dat$d - dat$dbar)^2) / (dat$n - 1))
       dat$muNaught <- input$depMeansMuNaught 
+      dat$samp1Name <- samp1Name
+      dat$samp2Name <- samp2Name
       
       return(dat)
     })
@@ -7062,8 +7068,8 @@ statInfrServer <- function(id) {
         sample1_vals <- createNumLst(input$signedRankRaw1)
         sample2_vals <- createNumLst(input$signedRankRaw2)
         
-        group1_name <- "Sample 1"
-        group2_name <- "Sample 2"
+        group1_name <- "First measurement"
+        group2_name <- "Second measurement"
         
       } else if (input$signedRankTest == 'Upload Data') {
         req(signedRankUpload_iv$is_valid())
@@ -7111,10 +7117,22 @@ statInfrServer <- function(id) {
         ) %>%
         dplyr::arrange(Rank)
       
+      attr(signed_rank_data, "group1_name") <- group1_name
+      attr(signed_rank_data, "group2_name") <- group2_name
+      
       return(signed_rank_data)
     })
     
-    output$signedRankDataRanks <- SignedRankTableOutput(signedRankedData)
+    output$signedRankDataRanks <- renderUI({
+      data <- signedRankedData()
+      req(data)
+      
+      SignedRankTableOutput(
+        data,
+        attr(data, "group1_name"),
+        attr(data, "group2_name")
+      )
+    })
     
     ### ------------ Two Prop Reactives ------------------------------------------
     checkTwoProp <- reactive({
@@ -9714,7 +9732,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
             sprintf("\\( \\displaystyle CI = (\\bar{x}_{1} - \\bar{x}_{2}) \\pm \\left( z_{\\alpha/2} \\sqrt{ \\dfrac{\\sigma_{1}^2}{n_{1}} + \\dfrac{\\sigma_{2}^2}{n_{2}} } \\right) \\)"),
             br(),
             br(),
-            sprintf("\\( \\displaystyle \\quad = (%.4f - %s) \\pm \\left( %.4f \\sqrt{ \\dfrac{%.4f^2}{%.0f} + \\dfrac{%.4f^2}{%.0f} } \\right) \\)",
+            sprintf("\\( \\displaystyle \\quad = (%.4f - %s) \\pm \\left( %g \\sqrt{ \\dfrac{%.4f^2}{%.0f} + \\dfrac{%.4f^2}{%.0f} } \\right) \\)",
                     data$xbar1,
                     if (data$xbar2 < 0) sprintf("(%.4f)", data$xbar2) else sprintf("%.4f", data$xbar2),
                     zInt['Z Critical'],
@@ -10272,7 +10290,8 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       datatable(round(df_rankSumData, digits = 4),
                 options = list(dom = 'lftp',
                                pageLength = 25,
-                               lengthMenu = list(c(-1, 10, 25, 50), c("All", "10", "25", "50")),
+                               lengthMenu = list(c(25, 50, 100, -1),
+                                                 c("25", "50", "100", "all")),
                                ordering = FALSE
                 ),
                 escape = FALSE
@@ -10966,12 +10985,20 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       depData <- GetDepMeansData()
       
       df_depData <- data.frame(
-        " " = c(rep("", length(depData$before)), "Totals"),
-        "Sample 1" = c(depData$before, sum(depData$before)),
-        "Sample 2" = c(depData$after, sum(depData$after)),
-        "<em>d</em> = (Sample 1 - Sample 2)" = c(depData$d, sum(depData$d)),
-        "<em>d</em><sup>2</sup>" = c(depData$d^2, sum(depData$d^2)),
+        c(rep("", length(depData$before)), "Totals"),
+        c(depData$before, sum(depData$before)),
+        c(depData$after, sum(depData$after)),
+        c(depData$d, sum(depData$d)),
+        c(depData$d^2, sum(depData$d^2)),
         check.names = FALSE
+      )
+      
+      names(df_depData) <- c(
+        " ",
+        depData$samp1Name,
+        depData$samp2Name,
+        paste0("<em>d</em> = (", depData$samp1Name, " - ", depData$samp2Name, ")"),
+        "<em>d</em><sup>2</sup>"
       )
       
       df_depData[2:5] <- lapply(df_depData[2:5], function(x) {
@@ -10983,7 +11010,8 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                 options = list(
                   dom = 'lftp',
                   pageLength = 25,
-                  lengthMenu = list(c(-1, 10, 25, 50), c("All", "10", "25", "50")),
+                  lengthMenu = list(c(25, 50, 100, -1),
+                                    c("25", "50", "100", "all")),
                   ordering = FALSE,
                   columnDefs = list(
                     list(className = 'dt-center', targets = "_all")
@@ -11813,7 +11841,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       
       htPlot <- hypZTestPlot(twoPropZTest["Test Statistic"], htPlotCritVal, IndMeansHypInfo()$alternative)
       htPlot
-    })
+    }, height = 400, width = 850)
     
     #### --------------- Stacked Bar Plot and Pie Chart ----
     output$twoPropBarPlot <- renderPlot({
