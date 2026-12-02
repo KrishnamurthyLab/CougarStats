@@ -3251,8 +3251,8 @@ statInfrServer <- function(id) {
     depmeansraw_iv$add_rule("after", siTooLargeRule)
     
     
-    depmeansraw_iv$add_rule("before", ~ if(length(createNumLst(input$before)) != length(createNumLst(input$after))) "Sample 1 and Sample 2 must have the same number of observations.")
-    depmeansraw_iv$add_rule("after", ~ if(length(createNumLst(input$before)) != length(createNumLst(input$after))) "Sample 1 and Sample 2 must have the same number of observations.")
+    depmeansraw_iv$add_rule("before", ~ if(length(createNumLst(input$before)) != length(createNumLst(input$after))) "'First measurement' and 'Second measurement' must have the same number of observations.")
+    depmeansraw_iv$add_rule("after", ~ if(length(createNumLst(input$before)) != length(createNumLst(input$after))) "'First measurement' and 'Second measurement' must have the same number of observations.")
     
     depmeansupload_iv$add_rule("depMeansUserData", sv_required())
     depmeansupload_iv$add_rule("depMeansUserData", ~ if(is.null(fileInputs$depMeansStatus) || fileInputs$depMeansStatus == 'reset') "Required")
@@ -3265,8 +3265,8 @@ statInfrServer <- function(id) {
     
     depmeansuploadvars_iv$add_rule("depMeansUplSample1", sv_required())
     depmeansuploadvars_iv$add_rule("depMeansUplSample2", sv_required())
-    depmeansuploadvars_iv$add_rule("depMeansUplSample1", ~ if(CheckDepUploadSamples() != 0) "Sample 1 and Sample 2 must have the same number of observations.")
-    depmeansuploadvars_iv$add_rule("depMeansUplSample2", ~ if(CheckDepUploadSamples() != 0) "Sample 1 and Sample 2 must have the same number of observations.")
+    depmeansuploadvars_iv$add_rule("depMeansUplSample1", ~ if(CheckDepUploadSamples() != 0) "'First measurement' and 'Second measurement' must have the same number of observations.")
+    depmeansuploadvars_iv$add_rule("depMeansUplSample2", ~ if(CheckDepUploadSamples() != 0) "'First measurement' and 'Second measurement' must have the same number of observations.")
     depmeansuploadvars_iv$add_rule("depMeansUplSample1", ~ {
       if (checkNumeric(DepMeansUploadData(), input$depMeansUplSample1)) {
         "Selected column contains non-numeric data."
@@ -3283,14 +3283,14 @@ statInfrServer <- function(id) {
       col <- input$depMeansUplSample1
       if (col == "" || !(col %in% names(d))) return(NULL)
       if (length(na.omit(unlist(d[, col]))) < 3)
-        "Sample 1 must have at least three observations."
+        "First measurement must have at least three observations."
     })
     depmeansuploadvars_iv$add_rule("depMeansUplSample2", ~ {
       d <- DepMeansUploadData()
       col <- input$depMeansUplSample2
       if (col == "" || !(col %in% names(d))) return(NULL)
       if (length(na.omit(unlist(d[, col]))) < 3)
-        "Sample 2 must have at least three observations."
+        "Second measurement must have at least three observations."
     })
     
     depmeansuploadvars_iv$add_rule("depMeansUplSample1", ~ {
@@ -3342,13 +3342,13 @@ statInfrServer <- function(id) {
     signedRankRaw_iv$add_rule("signedRankRaw2", sv_regex("( )*^(-)?([0-9]+(\\.[0-9]+)?)([, \t\r\n]+(-)?[0-9]+(\\.[0-9]+)?)([, \t\r\n]+(-)?[0-9]+(\\.[0-9]+)?)+([ \r\n])*$",
                                                          "Data must be at least three numeric values separated by a comma, space, or tab (ie: 2,3,4)."))
     signedRankRaw_iv$add_rule("signedRankRaw2", siTooLargeRule)
-    signedRankRaw_iv$add_rule("signedRankRaw1", ~ if(length(createNumLst(input$signedRankRaw1)) != length(createNumLst(input$signedRankRaw2))) "Sample 1 and Sample 2 must have the same number of observations.")
-    signedRankRaw_iv$add_rule("signedRankRaw2", ~ if(length(createNumLst(input$signedRankRaw1)) != length(createNumLst(input$signedRankRaw2))) "Sample 1 and Sample 2 must have the same number of observations.")
+    signedRankRaw_iv$add_rule("signedRankRaw1", ~ if(length(createNumLst(input$signedRankRaw1)) != length(createNumLst(input$signedRankRaw2))) "'First measurement' and 'Second measurement' must have the same number of observations.")
+    signedRankRaw_iv$add_rule("signedRankRaw2", ~ if(length(createNumLst(input$signedRankRaw1)) != length(createNumLst(input$signedRankRaw2))) "'First measurement' and 'Second measurement' must have the same number of observations.")
     
     signedRankUploadvars_iv$add_rule("signedRankUpl1", sv_required())
     signedRankUploadvars_iv$add_rule("signedRankUpl2", sv_required())
-    signedRankUploadvars_iv$add_rule("signedRankUpl1", ~ if(CheckSignedRankUploadSamples() != 0) "Sample 1 and Sample 2 must have the same number of observations.")
-    signedRankUploadvars_iv$add_rule("signedRankUpl2", ~ if(CheckSignedRankUploadSamples() != 0) "Sample 1 and Sample 2 must have the same number of observations.")
+    signedRankUploadvars_iv$add_rule("signedRankUpl1", ~ if(CheckSignedRankUploadSamples() != 0) "'First measurement' and 'Second measurement' must have the same number of observations.")
+    signedRankUploadvars_iv$add_rule("signedRankUpl2", ~ if(CheckSignedRankUploadSamples() != 0) "'First measurement' and 'Second measurement' must have the same number of observations.")
 
     signedRankRaw_iv$add_rule("signedRankRaw1", ~ {
       sample1 <- createNumLst(input$signedRankRaw1)
@@ -3356,7 +3356,7 @@ statInfrServer <- function(id) {
       if(length(sample1) == length(sample2)) {
         differences <- sample1 - sample2
         if(isTRUE(all(differences == 0) || var(differences) == 0)) {
-          "'Sample 1’ and 'Sample 2' data are the same."
+          "'First measurement' and 'Second measurement' are identical."
         }
       }
     })
@@ -3367,7 +3367,7 @@ statInfrServer <- function(id) {
       if(length(sample1) == length(sample2)) {
         differences <- sample1 - sample2
         if(isTRUE(all(differences == 0) || var(differences) == 0)) {
-          "'Sample 1’ and 'Sample 2' data are the same."
+          "'First measurement' and 'Second measurement' are identical."
         }
       }
     })
@@ -3401,7 +3401,7 @@ statInfrServer <- function(id) {
         sample1 <- na.omit(data[[input$signedRankUpl1]])
         
         if(length(sample1) < 3) {
-          "Sample 1 must include at least three numeric values."
+          "First measurement must include at least three numeric values."
         }
       }
     })
@@ -3412,7 +3412,7 @@ statInfrServer <- function(id) {
         sample2 <- na.omit(data[[input$signedRankUpl2]])
         
         if(length(sample2) < 3) {
-          "Sample 2 must include at least three numeric values."
+          "Second measurement must include at least three numeric values."
         }
       }
     })
@@ -3435,7 +3435,7 @@ statInfrServer <- function(id) {
           differences <- sample1[1:min_length] - sample2[1:min_length]
           
           if(all(differences == 0) || var(differences) == 0) {
-            "'Sample 1' and 'Sample 2' data are the same."
+            "'First measurement' and 'Second measurement' are identical."
           }
         }
       }
@@ -7889,16 +7889,16 @@ statInfrServer <- function(id) {
           data <- signedRankUploadData()
           
           validate(
-            need(is.numeric(data[[input$signedRankUpl1]]), "Sample 1 must contain numeric data."),
-            need(is.numeric(data[[input$signedRankUpl2]]), "Sample 2 must contain numeric data."),
+            need(is.numeric(data[[input$signedRankUpl1]]), "First measurement must contain numeric data."),
+            need(is.numeric(data[[input$signedRankUpl2]]), "Second measurement must contain numeric data."),
             errorClass = "myClass")
           
           sample1 <- na.omit(unlist(data[, input$signedRankUpl1]))
           sample2 <- na.omit(unlist(data[, input$signedRankUpl2]))
           
           validate(
-            need(length(sample1) >= 3, "Sample 1 must include at least three numeric values."),
-            need(length(sample2) >= 3, "Sample 2 must include at least three numeric values."),
+            need(length(sample1) >= 3, "First measurement must include at least three numeric values."),
+            need(length(sample2) >= 3, "Second measurement must include at least three numeric values."),
             errorClass = "myClass")
           
           min_length <- min(length(sample1), length(sample2))
