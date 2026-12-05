@@ -52,7 +52,7 @@ Read more about [Getting Started with Docker](https://www.docker.com/get-started
     - difference between two population proportions
     - ratio of two population variances
 - Wilcoxon rank sum test (or the Mann-Whitney U test)
-- Wilcoxon signed rank sum test
+- Wilcoxon signed rank test (dependent samples)
 - One-Way Analysis of Variance (ANOVA)
 - Kruskal-Wallis Test
 - Chi-Square test of independence
