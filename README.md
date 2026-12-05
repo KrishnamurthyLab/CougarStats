@@ -37,10 +37,11 @@ Read more about [Getting Started with Docker](https://www.docker.com/get-started
 ## Key features
 
 - Calculate the descriptive statistics (ex. mean, median, mode, quartiles, IQR, standard deviation, check for potential outliers etc.)
-- Construct a Boxplot, Histogram, Stem and Leaf plot, and Scatterplot
+- Construct a Boxplot, Histogram, and Scatterplot
 - Calculate the marginal, joint, union, and conditional probabilities for a contingency table 
 - Calculate exact and cumulative probabilities for Binomial, Poisson, Hypergeometric and Negative Binomial distributions
-- Calculate cumulative probability for Normal distribution
+- Calculate cumulative probability and quantiles for Normal distribution
+- Calculate cumulative probability and quantiles for Student's t distribution
 - Sample size estimation
 - Confidence interval and Hypothesis test for
     - one population mean
@@ -51,6 +52,7 @@ Read more about [Getting Started with Docker](https://www.docker.com/get-started
     - difference between two population proportions
     - ratio of two population variances
 - Wilcoxon rank sum test (or the Mann-Whitney U test)
+- Wilcoxon signed rank sum test
 - One-Way Analysis of Variance (ANOVA)
 - Kruskal-Wallis Test
 - Chi-Square test of independence
@@ -59,8 +61,10 @@ Read more about [Getting Started with Docker](https://www.docker.com/get-started
      - Pearson's correlation coefficient
      - Spearman's rank correlation coefficient
      - Kendall's tau
+- Polynomial Regression
 - Multiple Linear Regression
 - Binary Logistic Regression
+- Machine Learning
 
 ## Who is _CougarStats_ for?
 
@@ -84,6 +88,8 @@ Read more about [Getting Started with Docker](https://www.docker.com/get-started
 ## Acknowledgements
 | Funding Agency / Coursework | Recipient | Date(s) |
 |--------|--------|--------|
+| Alberta Innovates Summer Research Studentships | Kai Agoto | May 2026 through August 2026 |
+| Faculty of Science and Technology (FST) Student Research Award | Murad Ahmed | May 2026 through August 2026 |
 | MATH 4199: Directed Readings | Maryam Abou El Nasr | January through April 2026 |
 | Alberta Innovates Summer Research Studentships | Darren Law Yan Lun | May 2025 through August 2025 |
 | Faculty of Science and Technology (FST) Student Research Award | Jacie Bennett | May 2025 through August 2025 |
