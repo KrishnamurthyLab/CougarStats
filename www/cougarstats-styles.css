@@ -348,7 +348,36 @@ div.tab-pane form.well {
     border-radius: 4px;
 }
 
+/* Compact Dark / Light Mode toggle */
+.theme-toggle-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
 
+  width: 42px;
+  height: 36px;
+  padding: 0 !important;
+
+  border-radius: 20px !important;
+  font-size: 15px !important;
+
+  background-color: #f0f0f0 !important;
+  color: #18536F !important;
+  border: 1px solid #cccccc !important;
+
+  transition: all 0.2s ease-in-out;
+}
+
+.theme-toggle-btn:hover {
+  background-color: #dce8ee !important;
+  transform: scale(1.05);
+}
+
+.theme-toggle-btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.5);
+}
 
 
 
