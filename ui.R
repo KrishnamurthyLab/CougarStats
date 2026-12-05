@@ -13,6 +13,7 @@ ui <- tagList(withTags(html(
     ## ShinyDarkmode. The darkmode-js library is loaded with defer so it no
     ## longer blocks parsing of the page; deferred scripts still run before
     ## Shiny starts, so the Darkmode object exists when the server enables it.
+    
     htmltools::tagQuery(use_darkmode())$
       find("script")$
       filter(function(el, i) !is.null(el$attribs$src))$
@@ -56,8 +57,8 @@ ui <- tagList(withTags(html(
     ## End Amplitude Analytics
 
     ## NOTE: this is important to fix the Title; somehow there are a whack-tonne
-    ## of title tags and none of theme are correct, and they all otherwise
-    ## override the simple title= argument value.
+    ## of title tags and none of them are correct, and they all otherwise
+    ## override the simple title = argument value.
     script(HTML(r"{
     (() => {
       const titleText = 'CougarStats';
@@ -95,11 +96,28 @@ ui <- tagList(withTags(html(
                              "font-size: 24pt",
                              "vertical-align: middle"))),
       
+      # div(id = "top-level-action-buttons",
+      #     style = "align-self: center; margin-right: 20px;",
+      #     actionButton("togglemode", "Toggle Dark or Light Mode", icon = icon("sun")),
+      #     actionButton("authors_show", "About", icon = icon("question"), class = "btn-info"))
+      
       div(id = "top-level-action-buttons",
-          style = "align-self: center; margin-right: 20px;",
-          actionButton("togglemode", "Toggle Dark or Light Mode", icon = icon("sun")),
-          actionButton("authors_show", "About", icon = icon("question"), class = "btn-info"))
+          style = "align-self: center; margin-right: 20px; display: flex; gap: 10px;",
+
+          actionButton(
+            "togglemode",
+            label = NULL,
+            icon = tagList(icon("sun"), icon("moon")),
+            class = "theme-toggle-btn",
+            title = "Toggle Dark / Light Mode",
+            `aria-label` = "Toggle Dark / Light Mode"
+          ),
+
+          actionButton("authors_show", "About",
+                       icon = icon("question"), class = "btn-info")
+      )
     ),
+    
     navbarPage(
       NULL,# NOTE: title is intentionally NULL; see previous div.
       
