@@ -103,7 +103,7 @@ statInfrUI <- function(id) {
             
             radioButtons(
               inputId      = ns("popuParameter"),
-              label        = strong("Parameter of Interest"),
+              label        = tags$div(style = "margin-bottom: 8px;", strong("Parameter of Interest")),
               choiceValues = list("Population Mean",
                                   "Population Standard Deviation",
                                   "Population Proportion"),
@@ -420,7 +420,25 @@ statInfrUI <- function(id) {
                              "95%",
                              "99%"),
                 selected = c("95%"),
-                inline   = TRUE)
+                inline   = TRUE),
+              
+              conditionalPanel(
+                ns = ns,
+                condition = "input.popuParameter == 'Population Proportion'",
+                
+                radioButtons(
+                  inputId      = ns("onePropCIMethod"),
+                  label        = tags$div(style = "margin-bottom: 8px;", strong("Method")),
+                  choiceValues = list("Wald",
+                                      "Wilson",
+                                      "Exact"),
+                  choiceNames  = list("Normal approximation (Wald)",
+                                      "Wilson score",
+                                      "Exact (Clopper–Pearson)"),
+                  selected     = "Wald",
+                  inline       = FALSE
+                )
+              )
             ), # Confidence Interval
             
             #### ---------------- Hypothesis Testing -------------------------------------
@@ -480,6 +498,22 @@ statInfrUI <- function(id) {
                 selected = 2
                 # options  = list(render = I(render))
               ),
+              
+              conditionalPanel(
+                ns = ns,
+                condition = "input.popuParameter == 'Population Proportion'",
+                
+                radioButtons(
+                  inputId      = ns("onePropHTMethod"),
+                  label        = tags$div(style = "margin-bottom: 8px;", strong("Method")),
+                  choiceValues = list("Wald",
+                                      "Exact"),
+                  choiceNames  = list("Normal approximation (z-test)",
+                                      "Exact (binomial)"),
+                  selected     = "Wald",
+                  inline       = FALSE
+                )
+              )
             ), # Hypothesis Testing
             
             #### ---------------- Graph Options ------------------------------------------
@@ -529,11 +563,9 @@ statInfrUI <- function(id) {
             ns = ns,
             condition = "input.siMethod == '2'",
             
-            HTML("<label class='si-label'><b>Parameter of Interest</b></label>"),
-            
             radioButtons(
               inputId      = ns("popuParameters"),
-              label        = NULL,
+              label        = tags$div(style = "margin-bottom: 8px;", strong("Parameter of Interest")),
               choiceValues = list("Independent Population Means",
                                   "Wilcoxon rank sum test",
                                   "Dependent Population Means",
@@ -546,8 +578,8 @@ statInfrUI <- function(id) {
                                   "Wilcoxon Signed Rank Test (Paired)",
                                   "Two Population Proportions (\\( p_{1} - p_{2}\\))",
                                   "Two Population Variances (\\( \\sigma_{1}^2/\\sigma_{2}^2 \\))"),
-              selected     = "Independent Population Means", #character(0), #
-              inline       = FALSE), #,width = '1000px'),
+              selected     = "Independent Population Means",
+              inline       = FALSE),
             
             #### ---------------- Ind Pop Means ------------------------------------------
             conditionalPanel(
@@ -3304,7 +3336,7 @@ statInfrServer <- function(id) {
           !checkNumeric(DepMeansUploadData(), input$depMeansUplSample2) &&
           (input$depMeansUplSample1 == input$depMeansUplSample2 ||
            GetDepMeansData()$sd == 0)) {
-        "Standard deviation of the difference (sd) is zero."
+        "Sample standard deviation of the difference (sd) is zero."
       }
     })
     depmeansuploadvars_iv$add_rule("depMeansUplSample2", ~ {
@@ -3318,12 +3350,12 @@ statInfrServer <- function(id) {
           !checkNumeric(DepMeansUploadData(), input$depMeansUplSample2) &&
           (input$depMeansUplSample1 == input$depMeansUplSample2 ||
            GetDepMeansData()$sd == 0)) {
-        "Standard deviation of the difference (sd) is zero."
+        "Sample standard deviation of the difference (sd) is zero."
       }
     })
     
-    depmeansraw_iv$add_rule("before", ~ if(isTRUE(GetDepMeansData()$sd == 0)) "Standard deviation of the difference (sd) is zero.")
-    depmeansraw_iv$add_rule("after", ~ if(isTRUE(GetDepMeansData()$sd == 0)) "Standard deviation of the difference (sd) is zero.")
+    depmeansraw_iv$add_rule("before", ~ if(isTRUE(GetDepMeansData()$sd == 0)) "Sample standard deviation of the difference (sd) is zero.")
+    depmeansraw_iv$add_rule("after", ~ if(isTRUE(GetDepMeansData()$sd == 0)) "Sample standard deviation of the difference (sd) is zero.")
     
     depmeansmunaught_iv$add_rule("depMeansMuNaught", sv_required())
     # signed Rank Test
@@ -9284,78 +9316,176 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
     })
     
     #### ---------------- CI ----
+    ## The following chunk commented out on Dec 4, 2026
+    # output$onePropCI <- renderUI({
+    #   req(siValid() && input$numTrials >= input$numSuccesses);
+    #   
+    #   onePropData <- OnePropZInterval(input$numSuccesses, input$numTrials, ConfLvl());
+    #   critVal <- round(onePropData["Z Critical"], cvDigits);
+    #   
+    #   # Non-blocking: only shown for the Wald method; results still render below it
+    #   waldWarning <- if (isTRUE(input$onePropCIMethod == "Wald")) {
+    #     PropConditionsWarning(n   = input$numTrials,
+    #                           p   = input$numSuccesses / input$numTrials,   # unrounded
+    #                           lcl = onePropData[["LCL"]],
+    #                           ucl = onePropData[["UCL"]])
+    #   }
+    #   
+    #   tagList(
+    #     waldWarning,
+    #     p(
+    #     withMathJax(
+    #       sprintf("Given:"),
+    #       br(),
+    #       sprintf("\\( n = %s \\)",
+    #               onePropData["n"]),
+    #       br(),
+    #       sprintf("\\( x = %s \\)",
+    #               onePropData["x"]),
+    #       br(),
+    #       br(),
+    #       br(),
+    #       sprintf("For a \\( %s \\)%% Confidence Interval: ",
+    #               ConfLvl()*100),
+    #       br(),
+    #       sprintf("\\( \\alpha = 1 - %s = %s \\)",
+    #               ConfLvl(),
+    #               1 - ConfLvl()),
+    #       br(),
+    #       sprintf("\\( z_{\\alpha/2} = z_{%s/2} = z_{%s} = %s \\)",
+    #               1 - ConfLvl(),
+    #               (1 - ConfLvl()) / 2,
+    #               critVal),
+    #       br(),
+    #       br(),
+    #       br(),
+    #       sprintf("\\( \\displaystyle CI = \\hat{p} \\pm \\left( z_{\\alpha/2} \\sqrt{\\dfrac{\\hat{p}(1-\\hat{p})}{n}} \\right) \\)"),
+    #       br(),
+    #       p("where"),
+    #       sprintf("\\( \\qquad \\hat{p} = \\dfrac{x}{n} = \\dfrac{%s}{%s} = %0.4f \\)",
+    #               onePropData["x"],
+    #               onePropData["n"],
+    #               onePropData["phat"]),
+    #       br(),
+    #       br(),
+    #       br(),
+    #       sprintf("\\( \\displaystyle CI = %0.4f \\pm \\left( %s \\sqrt{\\dfrac{%0.4f(1 - %0.4f)}{%s}} \\right) \\)",
+    #               onePropData["phat"],
+    #               critVal,
+    #               onePropData["phat"],
+    #               onePropData["phat"],
+    #               onePropData["n"]),
+    #       br(),
+    #       br(),
+    #       sprintf("\\( \\displaystyle \\phantom{CI} = %0.4f \\pm \\left( %g \\cdot %0.4f \\right) \\)",
+    #               onePropData["phat"],
+    #               critVal,
+    #               onePropData['Std Error']),
+    #       br(),
+    #       br(),
+    #       sprintf("\\( \\displaystyle \\phantom{CI} = %0.4f \\pm %0.4f \\)",
+    #               onePropData["phat"],
+    #               onePropData['ME']),
+    #       br(),
+    #       br(),
+    #       sprintf("\\( \\displaystyle \\phantom{CI} = (%0.4f, %0.4f)\\)",
+    #               onePropData["LCL"],
+    #               onePropData["UCL"]),
+    #       br(),
+    #       br(),
+    #       br(),
+    #       p(tags$b("Interpretation:")),
+    #       sprintf("We are %1.0f%% confident that the population proportion \\( (p) \\) is between \\( %0.4f \\) and \\( %0.4f \\).",
+    #               ConfLvl()*100,
+    #               onePropData["LCL"],
+    #               onePropData["UCL"])
+    #       )
+    #     )
+    #   )
+    # })
+    
     output$onePropCI <- renderUI({
-      req(siValid() && input$numTrials >= input$numSuccesses);
+      req(siValid() && input$numTrials >= input$numSuccesses)
       
-      onePropData <- OnePropZInterval(input$numSuccesses, input$numTrials, ConfLvl());
-      critVal <- round(onePropData["Z Critical"], cvDigits);
+      useWilson <- isTRUE(input$onePropCIMethod == "Wilson")   # Exact falls through to Wald for now
       
-      p(
-        withMathJax(
-          sprintf("Given:"),
-          br(),
-          sprintf("\\( n = %s \\)",
-                  onePropData["n"]),
-          br(),
-          sprintf("\\( x = %s \\)",
-                  onePropData["x"]),
-          br(),
-          br(),
-          br(),
-          sprintf("For a \\( %s \\)%% Confidence Interval: ",
-                  ConfLvl()*100),
-          br(),
-          sprintf("\\( \\alpha = 1 - %s = %s \\)",
-                  ConfLvl(),
-                  1 - ConfLvl()),
-          br(),
-          sprintf("\\( z_{\\alpha/2} = z_{%s/2} = z_{%s} = %s \\)",
-                  1 - ConfLvl(),
-                  (1 - ConfLvl()) / 2,
-                  critVal),
-          br(),
-          br(),
-          br(),
-          sprintf("\\( \\displaystyle CI = \\hat{p} \\pm \\left( z_{\\alpha/2} \\sqrt{\\dfrac{\\hat{p}(1-\\hat{p})}{n}} \\right) \\)"),
-          br(),
-          p("where"),
-          sprintf("\\( \\qquad \\hat{p} = \\dfrac{x}{n} = \\dfrac{%s}{%s} = %0.4f \\)",
-                  onePropData["x"],
-                  onePropData["n"],
-                  onePropData["phat"]),
-          br(),
-          br(),
-          br(),
-          sprintf("\\( \\displaystyle CI = %0.4f \\pm \\left( %s \\sqrt{\\dfrac{%0.4f(1 - %0.4f)}{%s}} \\right) \\)",
-                  onePropData["phat"],
-                  critVal,
-                  onePropData["phat"],
-                  onePropData["phat"],
-                  onePropData["n"]),
-          br(),
-          br(),
-          sprintf("\\( \\displaystyle \\phantom{CI} = %0.4f \\pm \\left( %g \\cdot %0.4f \\right) \\)",
-                  onePropData["phat"],
-                  critVal,
-                  onePropData['Std Error']),
-          br(),
-          br(),
-          sprintf("\\( \\displaystyle \\phantom{CI} = %0.4f \\pm %0.4f \\)",
-                  onePropData["phat"],
-                  onePropData['ME']),
-          br(),
-          br(),
-          sprintf("\\( \\displaystyle \\phantom{CI} = (%0.4f, %0.4f)\\)",
-                  onePropData["LCL"],
-                  onePropData["UCL"]),
-          br(),
-          br(),
-          br(),
-          p(tags$b("Interpretation:")),
-          sprintf("We are %1.0f%% confident that the population proportion \\( (p) \\) is between \\( %0.4f \\) and \\( %0.4f \\).",
-                  ConfLvl()*100,
-                  onePropData["LCL"],
-                  onePropData["UCL"])
+      onePropData <- if (useWilson) {
+        OnePropWilsonInterval(input$numSuccesses, input$numTrials, ConfLvl())
+      } else {
+        OnePropZInterval(input$numSuccesses, input$numTrials, ConfLvl())
+      }
+      critVal <- round(onePropData["Z Critical"], cvDigits)
+      
+      waldWarning <- if (isTRUE(input$onePropCIMethod == "Wald")) {
+        PropConditionsWarning(n   = input$numTrials,
+                              p   = input$numSuccesses / input$numTrials,
+                              lcl = onePropData[["LCL"]],
+                              ucl = onePropData[["UCL"]])
+      }
+      
+      #### Method-specific formula blocks
+      waldBlock <- tagList(
+        sprintf("\\( \\displaystyle CI = \\hat{p} \\pm \\left( z_{\\alpha/2} \\sqrt{\\dfrac{\\hat{p}(1-\\hat{p})}{n}} \\right) \\)"),
+        br(), br(), br(),
+        sprintf("\\( \\displaystyle CI = %0.4f \\pm \\left( %s \\sqrt{\\dfrac{%0.4f(1 - %0.4f)}{%s}} \\right) \\)",
+                onePropData["phat"], critVal, onePropData["phat"], onePropData["phat"], onePropData["n"]),
+        br(), br(),
+        sprintf("\\( \\displaystyle \\phantom{CI} = %0.4f \\pm \\left( %g \\cdot %0.4f \\right) \\)",
+                onePropData["phat"], critVal, onePropData["Std Error"]),
+        br(), br(),
+        sprintf("\\( \\displaystyle \\phantom{CI} = %0.4f \\pm %0.4f \\)",
+                onePropData["phat"], onePropData["ME"]),
+        br(), br(),
+        sprintf("\\( \\displaystyle \\phantom{CI} = (%0.4f, %0.4f)\\)",
+                onePropData["LCL"], onePropData["UCL"])
+      )
+      
+      wilsonBlock <- tagList(
+        sprintf("\\( \\displaystyle CI = \\tilde{p} \\pm ME \\)"),
+        br(),
+        p("where"),
+        sprintf("\\( \\displaystyle \\qquad \\tilde{p} = \\dfrac{\\hat{p} + \\dfrac{z_{\\alpha/2}^2}{2n}}{1 + \\dfrac{z_{\\alpha/2}^2}{n}} = \\dfrac{%0.4f + \\dfrac{%s^2}{2(%s)}}{1 + \\dfrac{%s^2}{%s}} = %0.4f \\)",
+                onePropData["phat"], critVal, onePropData["n"], critVal, onePropData["n"], onePropData["Center"]),
+        br(), br(),
+        sprintf("\\( \\displaystyle \\qquad ME = \\dfrac{z_{\\alpha/2}}{1 + \\dfrac{z_{\\alpha/2}^2}{n}} \\sqrt{\\dfrac{\\hat{p}(1-\\hat{p})}{n} + \\dfrac{z_{\\alpha/2}^2}{4n^2}} = %0.4f \\)",
+                onePropData["ME"]),
+        br(), br(), br(),
+        sprintf("\\( \\displaystyle CI = %0.4f \\pm %0.4f \\)",
+                onePropData["Center"], onePropData["ME"]),
+        br(), br(),
+        sprintf("\\( \\displaystyle \\phantom{CI} = (%0.4f, %0.4f) \\)",
+                onePropData["LCL"], onePropData["UCL"])
+      )
+      
+      #### Assemble
+      tagList(
+        waldWarning,
+        p(
+          withMathJax(
+            sprintf("Given:"),
+            br(),
+            sprintf("\\( n = %s \\)", onePropData["n"]),
+            br(),
+            sprintf("\\( x = %s \\)", onePropData["x"]),
+            br(),
+            sprintf("\\( \\hat{p} = \\dfrac{x}{n} = \\dfrac{%s}{%s} = %0.4f \\)",
+                    onePropData["x"], onePropData["n"], onePropData["phat"]),
+            br(), br(), br(),
+            sprintf("For a \\( %s \\)%% Confidence Interval: ", ConfLvl()*100),
+            br(),
+            sprintf("\\( \\alpha = 1 - %s = %s \\)", ConfLvl(), 1 - ConfLvl()),
+            br(),
+            sprintf("\\( z_{\\alpha/2} = z_{%s/2} = z_{%s} = %s \\)",
+                    1 - ConfLvl(), (1 - ConfLvl()) / 2, critVal),
+            br(), br(), br(),
+            
+            if (useWilson) wilsonBlock else waldBlock,
+            
+            br(), br(), br(),
+            p(tags$b("Interpretation:")),
+            sprintf("We are %1.0f%% confident that the population proportion \\( (p) \\) is between \\( %0.4f \\) and \\( %0.4f \\).",
+                    ConfLvl()*100, onePropData["LCL"], onePropData["UCL"])
+          )
         )
       )
     })
@@ -9504,7 +9634,6 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
     })
     
     ### ------------- Ind Means Outputs ------------------------------------------
-    
     output$indMeansUploadStatus <- renderUI({
       req(input$indMeansUserData)
       req(indmeansupload_iv$is_valid())
@@ -9629,7 +9758,6 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                     cInt["UCL"]),
             br()
           )
-        
       )
     })
     
@@ -9753,7 +9881,6 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                     zInt['ME'])
           )
         )
-        
       )
     })
     
@@ -10020,8 +10147,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                                hTest["Test Statistic"],
                                pvalSymbol,
                                reject)
-      
-      
+
       indHTTail <- tagList(
         tagList(
           p(tags$b("Using Critical Value Method:")),
@@ -10656,8 +10782,9 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                           round(observed_W, 4), round(mu_w, 4), round(sigma_w, 4), round(z_stat, 3))
                 }
               },
-              br(), br(),
-            )}#,
+              br(),
+              br()
+            )}
           },
           
           p(tags$b("Using P-value Method:")),
@@ -10739,7 +10866,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                   round(z_stat, 3),
                   region,
                   reject),
-          br(),
+          br()
         ),
         
         plotOutput(session$ns('wilcoxonRankSumPlot'), width = "75%", height = "300px"),
@@ -11235,7 +11362,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           sprintf("Since the test statistic \\( (t)\\) falls within the %s region, %s \\( H_{0}\\).",
                   region,
                   reject),
-          br(),
+          br()
         ),
         
         plotOutput(session$ns('depMeansHTPlot'), width = "75%", height = "300px"),
@@ -11580,6 +11707,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         })
       }
     )
+    
     ### ------------ Two Prop Outputs --------------------------------------------
     
     #### ---------------- CI ----
@@ -12305,12 +12433,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                   fontface = "bold",
                   nudge_y = .075,
                   check_overlap = TRUE) +
-        # geom_text(data = arLabelDF,
-        #           aes(x = x, y = 0, label = "A R"),
-        #           size = 16 / .pt,
-        #           fontface = "bold",
-        #           vjust = -4,
-        #           check_overlap = TRUE) +
+
         geom_text(data = rrLabelDF,
                   aes(x = x, y = y, label = "RR"),
                   size = 16 / .pt,
@@ -12868,9 +12991,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       }
       
       cv <- round(qchisq(1 - sigLvl, df = chisq_df), 4)
-      # lower95 <- qchisq(.025, chisq_df)
-      # upper95 <- qchisq(.975, chisq_df)
-      
+
       xSeq <- c(seq(0, 15, length.out = 75), cv, chisq_ts)
       rrLabel <- c((cv + max(xSeq))/2)
       x_vector <- sort(c(xSeq, rrLabel))
@@ -12924,12 +13045,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                   fontface = "bold",
                   nudge_y = .075,
                   check_overlap = TRUE) +
-        # geom_text(data = arLabelDF,
-        #           aes(x = x, y = 0, label = "A R"),
-        #           size = 16 / .pt,
-        #           fontface = "bold",
-        #           vjust = -4,
-        #           check_overlap = TRUE) +
+
         geom_text(data = rrLabelDF,
                   aes(x = x, y = y, label = "RR"),
                   size = 16 / .pt,
