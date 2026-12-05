@@ -9441,7 +9441,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       )
       
       wilsonBlock <- tagList(
-        sprintf("\\( \\displaystyle CI = \\tilde{p} \\pm ME \\)"),
+        sprintf("\\( \\displaystyle CI_{Wilson} = \\tilde{p} \\pm ME \\)"),
         br(),
         p("where"),
         sprintf("\\( \\displaystyle \\qquad \\tilde{p} = \\dfrac{\\hat{p} + \\dfrac{z_{\\alpha/2}^2}{2n}}{1 + \\dfrac{z_{\\alpha/2}^2}{n}} = \\dfrac{%0.4f + \\dfrac{%s^2}{2(%s)}}{1 + \\dfrac{%s^2}{%s}} = %0.4f \\)",
@@ -9450,11 +9450,22 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         sprintf("\\( \\displaystyle \\qquad ME = \\dfrac{z_{\\alpha/2}}{1 + \\dfrac{z_{\\alpha/2}^2}{n}} \\sqrt{\\dfrac{\\hat{p}(1-\\hat{p})}{n} + \\dfrac{z_{\\alpha/2}^2}{4n^2}} = %0.4f \\)",
                 onePropData["ME"]),
         br(), br(), br(),
-        sprintf("\\( \\displaystyle CI = %0.4f \\pm %0.4f \\)",
+        sprintf("\\( \\displaystyle CI_{Wilson} = %0.4f \\pm %0.4f \\)",
                 onePropData["Center"], onePropData["ME"]),
         br(), br(),
         sprintf("\\( \\displaystyle \\phantom{CI} = (%0.4f, %0.4f) \\)",
-                onePropData["LCL"], onePropData["UCL"])
+                onePropData["LCL"], onePropData["UCL"]),
+        
+        # ---- clarify that no continuity correction is applied ----
+        br(), br(),
+        div(tags$em("Note: This is the Wilson score interval without a continuity correction.")),
+        br(),
+        codeBox(
+          boxId    = "onePropWilsonCodeBox",
+          outputId = "onePropWilsonRCode",
+          ns       = session$ns
+        ),
+        br()
       )
       
       #### Assemble
@@ -9481,13 +9492,24 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
             
             if (useWilson) wilsonBlock else waldBlock,
             
-            br(), br(), br(),
+            br(), #br(), br(),
             p(tags$b("Interpretation:")),
             sprintf("We are %1.0f%% confident that the population proportion \\( (p) \\) is between \\( %0.4f \\) and \\( %0.4f \\).",
                     ConfLvl()*100, onePropData["LCL"], onePropData["UCL"])
           )
         )
       )
+    })
+    
+    output$onePropWilsonRCode <- renderUI({
+      req(siValid() && input$numTrials >= input$numSuccesses)
+      
+      HTML(paste0(
+        "prop.test(x = ", codeValue(format(input$numSuccesses, scientific = FALSE, trim = TRUE)),
+        ", n = ",         codeValue(format(input$numTrials,    scientific = FALSE, trim = TRUE)),
+        ", conf.level = ", codeValue(sprintf("%0.2f", ConfLvl())),
+        ", correct = FALSE)$conf.int"
+      ))
     })
     
     #### ---------------- HT ----
