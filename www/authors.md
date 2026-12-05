@@ -18,9 +18,8 @@
 
 | Funding Agency / Coursework                                    | Recipient           | Date(s)                            |
 |----------------------------------------------------------------|---------------------|------------------------------------|
-| MRU Internal Research Grant Fund                               | Jacie Bennet        | May 2026 through August 2026       |
-| MRU Open Educational Resources Grant (OEG) program             | Bryce Carson        | May 2026 through June 2026         |
-| MRU Internal Research Grant Fund                               | Darren Law Yan Lun  | May 2026 through August 2026       |
+| MRU Internal Research Grant Fund                               | Jacie Bennet, Bryce Carson, Crystal Wai        | May 2026 through August 2026       |
+| MRU Open Educational Resources Grant (OER) program             | Bryce Carson, Darren Law Yan Lun        | May 2026 through June 2026         |
 | Alberta Innovates Summer Research Studentships                 | Murad Ahmed         | May 2026 through August 2026       |
 | Faculty of Science and Technology (FST) Student Research Award | Kai Agoto           | May 2026 through August 2026       |
 | MATH 4199: Directed Readings                                   | Maryam Abou El Nasr | January through April 2026         |
