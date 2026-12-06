@@ -25,7 +25,7 @@ PropConditionsWarning <- function(n, p, symbol = "\\hat{p}", min_count = 10,
     class = "alert alert-warning",
     style = "padding: 8px 12px; font-size: 16px;",
     icon("triangle-exclamation"),
-    HTML(" <strong>Check the conditions:</strong> "),
+    HTML(" <strong>Rule of Thumb for Normal Approximation:</strong> "),
     paste(msgs, collapse = " "),
     " Consider the Wilson score or Exact (Clopper\u2013Pearson) method."
   )
