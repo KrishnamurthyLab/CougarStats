@@ -453,6 +453,23 @@ lineTestConfig <- list(
   ),
 
   list(
+    assumption = "Linearity",
+    procedure  = "Harvey-Collier Test",
+    min_n      = 5,
+    run        = function(model, datx, daty) {
+      hc <- tryCatch(lmtest::harvtest(model, order.by = fitted(model)), error = function(e) NULL)
+      if (is.null(hc))
+        return(list(statistic = NULL, p_value = NULL,
+                    note = "Could not be computed: the first observations (ordered by fitted values) do not determine the model, e.g. repeated x values."))
+      list(
+        statistic = round(hc$statistic, 4),
+        p_value   = round(hc$p.value, 4),
+        note      = NULL
+      )
+    }
+  ),
+
+  list(
     assumption = "Independence",
     procedure  = "Durbin-Watson Test",
     min_n      = 5,
@@ -461,6 +478,20 @@ lineTestConfig <- list(
       list(
         statistic = round(dw$statistic, 4),
         p_value   = round(dw$p.value, 4),
+        note      = NULL
+      )
+    }
+  ),
+
+  list(
+    assumption = "Independence",
+    procedure  = "Breusch-Godfrey Test",
+    min_n      = 5,
+    run        = function(model, datx, daty) {
+      bg <- lmtest::bgtest(model, order = 1)
+      list(
+        statistic = round(bg$statistic, 4),
+        p_value   = round(bg$p.value, 4),
         note      = NULL
       )
     }
@@ -1461,7 +1492,14 @@ SLRServer <- function(id, reg_data, input_mode, reset_upload, upload_error = NUL
         result <- tryCatch(cfg$run(model, datx, daty), error = function(e) {
           list(statistic = NULL, p_value = NULL, note = paste("Error:", e$message))
         })
-        
+
+        # A test that returns no usable p-value (e.g. a perfect fit) must not
+        # break the whole table
+        if (!is.null(result$p_value) && !(length(result$p_value) == 1 && is.finite(result$p_value))) {
+          result <- list(statistic = NULL, p_value = NULL,
+                         note = "The test could not be computed for these data.")
+        }
+
         # Format statistic and p-value
        # stat_str <- if (!is.null(result$statistic)) as.character(result$statistic) else "\u2014"
         pval_str <- if (!is.null(result$p_value))   as.character(result$p_value)   else "\u2014"
