@@ -1274,12 +1274,38 @@ PolynomialRegressionServer <- function(id, reg_data, input_mode, reset_upload, u
         }
       ),
       list(
+        assumption = "Linearity",
+        procedure  = "Harvey-Collier Test",
+        min_n      = 5,
+        run        = function(model) {
+          # recursive residuals need at least two more observations than coefficients
+          k <- model$rank
+          if (length(residuals(model)) < k + 2)
+            return(list(statistic = NULL, p_value = NULL,
+                        note = paste("Requires n ≥", k + 2, "for this model")))
+          hc <- tryCatch(lmtest::harvtest(model, order.by = fitted(model)), error = function(e) NULL)
+          if (is.null(hc))
+            return(list(statistic = NULL, p_value = NULL,
+                        note = "Could not be computed: the first observations (ordered by fitted values) do not determine the model, e.g. repeated x values."))
+          list(statistic = round(hc$statistic, 4), p_value = round(hc$p.value, 4), note = NULL)
+        }
+      ),
+      list(
         assumption = "Independence",
         procedure  = "Durbin-Watson Test",
         min_n      = 5,
         run        = function(model) {
           dw <- lmtest::dwtest(model)
           list(statistic = round(dw$statistic, 4), p_value = round(dw$p.value, 4), note = NULL)
+        }
+      ),
+      list(
+        assumption = "Independence",
+        procedure  = "Breusch-Godfrey Test",
+        min_n      = 5,
+        run        = function(model) {
+          bg <- lmtest::bgtest(model, order = 1)
+          list(statistic = round(bg$statistic, 4), p_value = round(bg$p.value, 4), note = NULL)
         }
       ),
       list(
