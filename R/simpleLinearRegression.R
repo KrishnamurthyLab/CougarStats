@@ -226,9 +226,6 @@ SLRMainPanelUI <- function(id) {
             )
           ), # Inference tabpanel
 
-
-
-
           #### ---------------- Prediction Tab ---------------------------------------
           tabPanel(
             title = "Prediction",
@@ -343,15 +340,10 @@ SLRMainPanelUI <- function(id) {
                   br(),
                   hr()
                 )
-                
-                
-                
-              ) ## Nested tabsetPanel
+              ) # Nested tabsetPanel
             )
-            
-          ) ## Correlation Analysis tabPanel
-
-        ) #slrNavbarPage navbarPage
+          ) # Correlation Analysis tabPanel
+        ) # slrNavbarPage navbarPage
       ) # SLRData div
     )) # regCorrMP div (hidden)
   )) # tagList withMathJax
@@ -624,7 +616,8 @@ SLR_KENDALL_FAST_N <- 5000L
 
 slrKendallTest <- function(datx, daty) {
   if (length(datx) <= SLR_KENDALL_FAST_N) {
-    test <- suppressWarnings(cor.test(datx, daty, method = "kendall"))
+    test <- suppressWarnings(cor.test(datx, daty, method = "kendall", exact = FALSE, continuity = FALSE))
+    # The arguments exact = FALSE, continuity = FALSE were added on Dec 8, 2026
     return(list(test = test, stats = slrKendallStats(datx, daty, test$estimate)))
   }
   fast <- slrKendallFast(datx, daty)
@@ -746,8 +739,6 @@ slrFormatRanks <- function(v, fmt = "plain") {
 SLRServer <- function(id, reg_data, input_mode, reset_upload, upload_error = NULL, clear_trigger = NULL, hide_shared = NULL, reset_raw_data = NULL, raw_error_msgs = NULL, raw_input_trigger = NULL, is_active = NULL) {
   moduleServer(id, function(input, output, session) {
 
-
-
     nDroppedRows  <- reactiveVal(0)
     slrNoDataWarn <- reactiveVal(FALSE)
     slrResponseWarn      <- reactiveVal(FALSE)
@@ -860,8 +851,6 @@ SLRServer <- function(id, reg_data, input_mode, reset_upload, upload_error = NUL
         )
       )
     })
-
-
 
     #  ========================================================================= #
     ## -------- Data Validation ------------------------------------------------
@@ -1266,7 +1255,6 @@ SLRServer <- function(id, reg_data, input_mode, reset_upload, upload_error = NUL
       })
     }) # calcTrigger
 
-
     # =========================================================================== #
     # ---- Results outputs (read the results of the last Calculate) -------------
     # =========================================================================== #
@@ -1521,12 +1509,7 @@ SLRServer <- function(id, reg_data, input_mode, reset_upload, upload_error = NUL
         ),
         br()
       )
-      
-      # 
-      
-      
-      
-      
+
     }) # END renderUI — LINE STUFF ==========
 
     output$slrDataTable <- renderReactable({
@@ -1753,7 +1736,6 @@ SLRServer <- function(id, reg_data, input_mode, reset_upload, upload_error = NUL
             yaxis = list(range = c(y_axis_min, y_axis_max))
           )
       }
-
       p
     })
 
@@ -1816,9 +1798,7 @@ SLRServer <- function(id, reg_data, input_mode, reset_upload, upload_error = NUL
         yHatOp <- "-"
         b0HatOp <- "+"
       }
-      
-      
-      
+
       interceptEstimate <- round(summary(model)$coefficients["(Intercept)", "Estimate"], 4)
       slopeEstimate     <- round(summary(model)$coefficients["datx", "Estimate"], 4)
       b0_raw            <- summary(model)$coefficients["(Intercept)", "Estimate"]
@@ -2250,12 +2230,13 @@ SLRServer <- function(id, reg_data, input_mode, reset_upload, upload_error = NUL
       if (!ks$has_ties) {
         sd_tau <- sqrt(2 * (2 * ks$n + 5) / (9 * ks$n * (ks$n - 1)))
         z_stat <- tau / sd_tau
+        
         # Use cor.test's p-value: exact permutation for n < 50, normal approx for n >= 50
         p_val  <- kendall$p.value
 
         withMathJax(
           header,
-          p(em("Note: There are no ties in the data. R uses the exact permutation distribution of Kendall's score statistic to calculate the p-value. The Kendall's score statistic is calculated as the difference between the number of concordant pairs and the number of discordant pairs. We present the test statistic and p-value using normal approximation.")),
+          p(em("Note: There are no ties in the data. The test statistic and p-value are computed using the large-sample normal approximation without continuity correction (for small samples without ties, an exact permutation test is also available).")),
           br(),
           p(tags$b("Test Statistic:")),
           p("\\( E(\\hat{\\tau}) = 0 \\)"),
@@ -2662,8 +2643,6 @@ SLRServer <- function(id, reg_data, input_mode, reset_upload, upload_error = NUL
       }
     })
 
-
-
     output$correlationSummaryTable <- renderTable({
       pearson  <- slrPearson()
       spearman <- slrSpearman()$test
@@ -3008,8 +2987,6 @@ SLRServer <- function(id, reg_data, input_mode, reset_upload, upload_error = NUL
       )
     }, height = 300, width = 500)
 
-
-
     # =========================================================================== #
     # ---- Prediction Tab Output ------------------------------------------------
     # =========================================================================== #
@@ -3148,8 +3125,6 @@ SLRServer <- function(id, reg_data, input_mode, reset_upload, upload_error = NUL
         )
       )
     })
-
-
 
     ### ------------ Component Display -------------------------------------------
     observeEvent(regcor_iv$is_valid(), {
