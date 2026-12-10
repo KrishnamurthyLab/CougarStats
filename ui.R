@@ -152,6 +152,22 @@ ui <- function(req) {
       shiny::httpResponse(200, content = html)
     }, error = function(e) NULL)
     if (is.null(ui_cache$resp)) return(ui_static)
+    ## Remember where every static resource prefix pointed when the cached
+    ## page was rendered (see the restore below).
+    ui_cache$paths <- shiny::resourcePaths()
+  }
+  ## Keep the cached page's links working. Resource prefixes are process-wide,
+  ## and a selectInput rendered later inside renderUI (no bslib theme there)
+  ## re-points "selectize-<version>" from bslib's compiled folder to Shiny's
+  ## own, whose files sit under js/ and css/. The cached page's selectize
+  ## links then return 404 for every visitor on this process: dropdowns die
+  ## and an uploaded file shows nothing. Put back any prefix that has moved.
+  now <- shiny::resourcePaths()
+  for (prefix in names(ui_cache$paths)) {
+    saved <- ui_cache$paths[[prefix]]
+    if (!identical(unname(now[prefix]), unname(saved)) && dir.exists(saved)) {
+      tryCatch(shiny::addResourcePath(prefix, saved), error = function(e) NULL)
+    }
   }
   ui_cache$resp
 }

@@ -393,7 +393,10 @@ regressionAndCorrelationServer <- function(id) {
           div(
             style = "border-top: 1px solid #ddd; padding-top: 6px; margin-top: 6px;",
             p(strong(col), em(sprintf(" (%d categories)", length(lv))), style = "margin-bottom: 2px;"),
-            selectInput(encId, label = NULL, choices = choices, width = "100%"),
+            ## selectize = FALSE: a selectize dropdown rendered here re-points
+            ## the page's selectize resource path (see the page cache in ui.R).
+            selectInput(encId, label = NULL, choices = choices, width = "100%",
+                        selectize = FALSE),
             if (length(lv) > regEncodeMaxLevels) {
               note(sprintf("Dummy encoding is limited to %d categories. Label encoding numbers the categories in sorted order.",
                            regEncodeMaxLevels))
