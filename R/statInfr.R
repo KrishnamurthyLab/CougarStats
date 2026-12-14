@@ -271,7 +271,7 @@ statInfrUI <- function(id) {
               ) # One Sample upload data
             ), # One Population Mean
             
-            #### ---------------- Population Proportion ---------------------------------------------
+            #### ---------------- One Population Proportion ---------------------------------------------
             conditionalPanel(
               ns = ns,
               condition = "input.popuParameter == 'Population Proportion'",
@@ -291,7 +291,7 @@ statInfrUI <- function(id) {
                 step    = 1)
             ), # One Population Proportion
             
-            #### ---------------- Population Standard Deviation -------------------------------------
+            #### ---------------- One Population Standard Deviation -------------------------------------
             conditionalPanel(
               ns = ns,
               condition = "input.popuParameter == 'Population Standard Deviation'",
@@ -376,8 +376,9 @@ statInfrUI <- function(id) {
                   options = list(placeholder = 'Select a column',
                                  onInitialize = I('function() { this.setValue(""); }')))
               ) # Upload Data
-            ), #One Population Standard Deviation
+            ), # One Population Standard Deviation
             
+            #### ---------------- Inference Type ------------------------------------
             radioButtons(
               inputId      = ns("inferenceType"),
               label        = strong("Inference Type"),
@@ -444,7 +445,7 @@ statInfrUI <- function(id) {
                   label   = strong("Hypothesized Population Mean (\\( \\mu_{0}\\)) Value"),
                   value   = 99,
                   step    = 0.00001)
-              ), # Population Mean
+              ), # One Population Mean
               
               conditionalPanel(
                 ns = ns,
@@ -457,7 +458,7 @@ statInfrUI <- function(id) {
                   min     = 0,
                   max     = 1,
                   step    = 0.00001)
-              ), # Population Proportion
+              ), # One Population Proportion
               
               conditionalPanel(
                 ns = ns,
@@ -469,11 +470,11 @@ statInfrUI <- function(id) {
                   value   = 0.8047,
                   min     = 0.001,
                   step    = 0.001)
-              ), # Population standard deviation
+              ), # One Population Standard Deviation
               
               selectInput(
                 inputId  = ns("altHypothesis"),
-                label    = strong("Alternate Hypothesis (\\( H_{a}\\))"),
+                label    = strong("Alternative Hypothesis (\\( H_{a}\\))"),
                 choices  = lessThanInequalGreaterThanChoices123,
                 selected = 2
                 # options  = list(render = I(render))
@@ -510,7 +511,7 @@ statInfrUI <- function(id) {
                 options  = list(
                   `actions-box`      = TRUE,
                   selectedTextFormat = "values",
-                  multipleSeperator  = ", ",
+                  multipleSeparator  = ", ",
                   title              = "Select graph(s) to display"
                   )
                 )
@@ -537,9 +538,9 @@ statInfrUI <- function(id) {
                 )
               )
             )
-          ), #"input.siMethod == '1'"
+          ), # "input.siMethod == '1'"
           
-          ### ------------ 2 Samples ---------------------------------------------------
+          ### ------------ Two Samples ---------------------------------------------------
           conditionalPanel(
             ns = ns,
             condition = "input.siMethod == '2'",
@@ -576,8 +577,8 @@ statInfrUI <- function(id) {
                 choiceNames  = list("Summarized Data",
                                     "Enter Raw Data",
                                     "Upload Data"),
-                selected     = "Summarized Data", #character(0), #
-                inline       = TRUE), #,width = '1000px'),
+                selected     = "Summarized Data",
+                inline       = TRUE),
               
               ##### -------------------- Summarized Data -----------------------------------
               conditionalPanel(
@@ -620,7 +621,7 @@ statInfrUI <- function(id) {
                   selected     = "bothKnown",
                   inline       = TRUE),
                 
-                ###### ------------------------ Both Sigma Known -----------------------------
+                ###### ------------------------ Both Population Standard Deviations are Known -----------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.bothsigmaKnown == 'bothKnown'",
@@ -638,9 +639,9 @@ statInfrUI <- function(id) {
                     value   = 5.97,
                     min     = 0.00001,
                     step    = 0.00001)
-                ), # Sigma Both Known
+                ), # Both Population Standard Deviations are Known
                 
-                ###### -------------------- Both Sigma Unknown -------------------------------
+                ###### -------------------- Both Population Standard Deviations are Unknown -------------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.bothsigmaKnown == 'bothUnknown'",
@@ -653,7 +654,7 @@ statInfrUI <- function(id) {
                     choiceNames  = list("Yes (Pooled)",
                                         "No (Welch-Satterthwaite df)"),
                     selected     = "TRUE",
-                    inline       = TRUE), #,width = '1000px'),
+                    inline       = TRUE),
                   
                   numericInput(
                     inputId = ns("sampSD1"),
@@ -668,7 +669,7 @@ statInfrUI <- function(id) {
                     value   = 5.85,
                     min     = 0.00001,
                     step    = 0.00001)
-                ) # Sigma Both Unknown
+                ) # Both Population Standard Deviations are Unknown
               ), # Summarized Data
               
               ##### -------------------- Raw Data ------------------------------------------
@@ -698,9 +699,9 @@ statInfrUI <- function(id) {
                   choiceNames  = list("Both Known",
                                       "Both Unknown"),
                   selected     = "bothUnknown",
-                  inline       = TRUE), #,width = '1000px'),
+                  inline       = TRUE),
                 
-                ###### ------------------------ Both Sigma Unknown ---------------------------
+                ###### ------------------------ Both Population Standard Deviations are Unknown ---------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.bothsigmaKnownRaw == 'bothUnknown'",
@@ -714,9 +715,9 @@ statInfrUI <- function(id) {
                                         "No (Welch-Satterthwaite df)"),
                     selected     = "TRUE",
                     inline       = TRUE)
-                ), # Sigma Both Unknown
+                ), # Both Population Standard Deviations are Unknown
                 
-                ###### ------------------------ Both Sigma Known -----------------------------
+                ###### ------------------------ Both Population Standard Deviations are Known -----------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.bothsigmaKnownRaw == 'bothKnown'",
@@ -734,7 +735,7 @@ statInfrUI <- function(id) {
                     value   = 3.47,
                     min     = 0.00001,
                     step    = 0.00001)
-                ) # Sigma Both Known
+                ) # Both Population Standard Deviations are Known
               ), # Raw Data
               
               ##### -------------------- Uploaded Data -------------------------------------
@@ -792,7 +793,7 @@ statInfrUI <- function(id) {
                   selected     = "bothUnknown",
                   inline       = TRUE),
                 
-                ###### ------------------------ Both Sigma Unknown ---------------------------
+                ###### ------------------------ Both Population Standard Deviations are Unknown ---------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.bothsigmaKnownUpload == 'bothUnknown'",
@@ -806,9 +807,9 @@ statInfrUI <- function(id) {
                                         "No (Welch-Satterthwaite df)"),
                     selected     = "TRUE",
                     inline       = TRUE)
-                ), # Sigma Both Unknown
+                ), # Both Population Standard Deviations are Unknown
                 
-                ###### ------------------------ Both Sigma Known ---------------------------
+                ###### ------------------------ Both Population Standard Deviations are Known ---------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.bothsigmaKnownUpload == 'bothKnown'",
@@ -826,7 +827,7 @@ statInfrUI <- function(id) {
                     value   = "",
                     min     = 0.00001,
                     step    = 0.00001)
-                ) # Sigma Both Known
+                ) # Both Population Standard Deviations are Known
               ) # Upload Data
             ), # Two Independent Samples
             
@@ -842,8 +843,8 @@ statInfrUI <- function(id) {
                                     "Upload Data"),
                 choiceNames  = list("Enter Raw Data",
                                     "Upload Data"),
-                selected     = "Enter Raw Data", #character(0), #
-                inline       = TRUE), #,width = '1000px'),
+                selected     = "Enter Raw Data",
+                inline       = TRUE),
               
               ##### -------------------- Raw Data ------------------------------------------
               conditionalPanel(
@@ -1153,7 +1154,7 @@ statInfrUI <- function(id) {
                       inputId = ns("twoPopSampSize1"),
                       label = HTML("<strong>Sample Size 1</strong> \\( (n_1) \\)"),
                       value = 12,
-                      min = 1,
+                      min = 2,
                       step = 1
                     ),
                     
@@ -1161,7 +1162,7 @@ statInfrUI <- function(id) {
                       inputId = ns("twoPopSampSize2"),
                       label = HTML("<strong>Sample Size 2</strong> \\( (n_2) \\)"),
                       value = 18,
-                      min = 1,
+                      min = 2,
                       step = 1
                     )
                   )
@@ -1177,7 +1178,7 @@ statInfrUI <- function(id) {
                         inputId = ns("twoPopSD1"),
                         label   = HTML("<strong>Sample Standard Deviation 1</strong> \\( (s_1) \\)"),
                         value   = 3,
-                        min     = 1,
+                        min     = 0.00001,
                         step    = 0.01
                       ),
                         
@@ -1185,12 +1186,12 @@ statInfrUI <- function(id) {
                         inputId = ns("twoPopSD2"),
                         label   = HTML("<strong>Sample Standard Deviation 2</strong> \\( (s_2) \\)"),
                         value   = 4.8,
-                        min     = 1,
+                        min     = 0.00001,
                         step    = 0.01
                       )
                     )
                   )
-                ), # SD
+                ), # Two Standard Deviations are available
                 
                 conditionalPanel(
                   ns = ns,
@@ -1202,7 +1203,7 @@ statInfrUI <- function(id) {
                         inputId = ns("twoPopVarSampleVar1"),
                         label = HTML("<strong>Sample Variance 1</strong> \\( (s_1^2) \\)"),
                         value = 9,
-                        min = 0,
+                        min = 0.00001,
                         step = 0.01
                       ),
                       
@@ -1210,11 +1211,11 @@ statInfrUI <- function(id) {
                         inputId = ns("twoPopVarSampleVar2"),
                         label   = HTML("<strong>Sample Variance 2</strong> \\( (s_2^2) \\)"),
                         value   = 23.04,
-                        min     = 1,
+                        min     = 0.00001,
                         step    = 0.01)
                       )
                     )
-                  )
+                  ) # Two Sample Variances are available
                 ), # Summarized Data
               
               ### ------------- Raw Data ---------------------------------------------------------
@@ -1284,10 +1285,9 @@ statInfrUI <- function(id) {
                   options = list(placeholder = 'Select a column',
                                  onInitialize = I('function() { this.setValue(""); }')))
               ) # upload data
-            ), # Two Pop Var
+            ), # Two Population Variances
             
             ### ------------ Confidence Level, Inference Type ---------------------------------
-            
             conditionalPanel(
               ns = ns,
               condition = "input.popuParameters != 'Wilcoxon rank sum test' && input.popuParameters != 'Wilcoxon Signed Rank Test'",
@@ -1376,7 +1376,7 @@ statInfrUI <- function(id) {
               
               selectizeInput(
                 inputId  = ns("altHypothesis2"),
-                label    = strong("Alternate Hypothesis (\\( H_{a}\\))"),
+                label    = strong("Alternative Hypothesis (\\( H_{a}\\))"),
                 choices  = lessThanInequalGreaterThanChoices123,
                 selected = 2,
                 ## NOTE: this uses the global "render" object; see global.R.
@@ -1475,8 +1475,8 @@ statInfrUI <- function(id) {
                 selected = "Normal approximation (for large samples)",
                 inline   = TRUE)
               
-              ## Don't forget to add a comma above. The below radioButton toggle for continuity correction in a Wilcoxon Signed Rank Test
-              ## was added on December 6, 2026. Revisit this and fix the code.
+              ## When revisiting and including the code below, don't forget to add a comma above.
+              ## The below radioButton toggle for continuity correction in a Wilcoxon Signed Rank Test
               # conditionalPanel(
               #   ns = ns,
               #   condition  = "input.normaprowrs == 'Normal approximation (for large samples)'", # This is the inner condition, checking the checkbox
@@ -1524,7 +1524,7 @@ statInfrUI <- function(id) {
             )
           ), # "input.siMethod == '2'",
           
-          ### ------------ Multiple Samples (ANOVA or Kruskal-Wallis Test) ------------------------------------
+          ### ------------ Multiple Samples (One-way ANOVA or Kruskal-Wallis Test) ------------------------------------
           conditionalPanel(
             ns = ns,
             condition = 'input.siMethod == "Multiple"',
@@ -1572,7 +1572,7 @@ statInfrUI <- function(id) {
               choiceValues = c("anova", "kw")
             ),
             
-            #### ------------ ANOVA ------------------------------------
+            #### ------------ One-way ANOVA ------------------------------------
             conditionalPanel(
               ns = ns,
               condition = 'input.multipleMethodChoice == "anova"',
@@ -1602,11 +1602,11 @@ statInfrUI <- function(id) {
                       options  = list(
                         `actions-box` = TRUE,
                         selectedTextFormat = "values",
-                        multipleSeperator = ", ",
+                        multipleSeparator = ", ",
                         title = "Select two or more columns"
                       )
                     )
-                  ), #multiple column ANOVA
+                  ), # multiple columns One-way ANOVA
                   
                   conditionalPanel(
                     ns = ns,
@@ -1627,9 +1627,9 @@ statInfrUI <- function(id) {
                       selected = NULL,
                       options = list(placeholder = 'Select a factor',
                                      onInitialize = I('function() { this.setValue(""); }')))
-                    ) #stacked column anova
+                    ) #stacked column One-way ANOVA
                   ) #anovaUploadInputs div
-                )
+                ) #tagList
               ), #hidden tagList
               
               radioButtons(
@@ -1667,11 +1667,11 @@ statInfrUI <- function(id) {
                 options = list(
                   `actions-box`      = TRUE,
                   selectedTextFormat = "values",
-                  multipleSeperator  = ", ",
+                  multipleSeparator  = ", ",
                   title              = "Select graph(s) to display"
                 )
               )
-            ), #ANOVA conditionalPanel
+            ), # One-way ANOVA conditionalPanel
             
             #### ------------ Kruskal-Wallis Test ------------------------------------
             conditionalPanel(
@@ -1703,11 +1703,11 @@ statInfrUI <- function(id) {
                       options = list(
                         `actions-box`      = TRUE,
                         selectedTextFormat = "values",
-                        multipleSeperator  = ", ",
+                        multipleSeparator  = ", ",
                         title              = "Select two or more columns"
                       )
                     )
-                  ), #multiple column kw
+                  ), # multiple column Kruskal-Wallis Test
                   
                   conditionalPanel(
                     ns = ns,
@@ -1757,7 +1757,7 @@ statInfrUI <- function(id) {
                 options = list(
                   `actions-box`      = TRUE,
                   selectedTextFormat = "values",
-                  multipleSeperator  = ", ",
+                  multipleSeparator  = ", ",
                   title              = "Select graph(s) to display"
                 )
               )
@@ -1890,7 +1890,7 @@ statInfrUI <- function(id) {
                            "1%"),
               selected = c("5%"),
               inline   = TRUE)
-          ), #Categorical (Chi-Square)
+          ), # Categorical (Chi-Square)
           
           actionButton(
             inputId = ns("goInference"),
@@ -1901,7 +1901,6 @@ statInfrUI <- function(id) {
             inputId = ns("resetInference"),
             label   = "Reset Values",
             class = "act-btn")
-          
         ) #inputPanel
       ), #sidebarPanel
       
@@ -1924,7 +1923,7 @@ statInfrUI <- function(id) {
                 ns = ns,
                 condition = "input.siMethod == '1'",
                 
-                #### ---------------- 1 Pop Mean ---------------------------------------------
+                #### ---------------- One Population Mean ---------------------------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.popuParameter == 'Population Mean'",
@@ -1959,7 +1958,7 @@ statInfrUI <- function(id) {
                     ), # One Population Mean
                     
                     tabPanel(
-                      id = ns("onePopMeanData"),
+                      value = "Graphs",
                       title = "Graphs",
                       conditionalPanel(
                         ns = ns,
@@ -1992,7 +1991,7 @@ statInfrUI <- function(id) {
                     ), 
                     
                     tabPanel(
-                      id = ns("onePopMeanData"),
+                      value = "Uploaded Data",
                       title = "Uploaded Data",
                       
                       uiOutput(ns("renderOnePopMeanData"))
@@ -2000,7 +1999,7 @@ statInfrUI <- function(id) {
                     )   #onePopMean Graphs tabPanel
                   ), #onePopMean tabsetPanel
                 
-                #### ---------------- 1 Pop Prop ---------------------------------------------
+                #### ---------------- One Population Proportion ---------------------------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.popuParameter == 'Population Proportion'",
@@ -2009,7 +2008,7 @@ statInfrUI <- function(id) {
                               id = ns("onePropTabset"),
                               title = NULL,
                               tabPanel(title = "Analysis",
-                                       conditionalPanel(
+                                  conditionalPanel(
                                          ns = ns,
                                          condition = "input.inferenceType == 'Confidence Interval'",
                                          
@@ -2017,9 +2016,9 @@ statInfrUI <- function(id) {
                                          br(),
                                          uiOutput(ns('onePropCI')),
                                          br()
-                                       ),
+                                  ),
                                        
-                                       conditionalPanel(
+                                  conditionalPanel(
                                          ns = ns,
                                          condition = "input.inferenceType == 'Hypothesis Testing'",
                                          
@@ -2027,7 +2026,7 @@ statInfrUI <- function(id) {
                                          br(),
                                          uiOutput(ns('onePropHT')),
                                          br()
-                                       )
+                                  )
                               ),
                               
                               tabPanel(
@@ -2044,7 +2043,7 @@ statInfrUI <- function(id) {
                                 )
                               ))), # One Population Proportion
                 
-                #### ---------------- 1 Pop Standard deviation -------------------------------
+                #### ---------------- One Population Standard deviation -------------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.popuParameter == 'Population Standard Deviation'",
@@ -2123,7 +2122,7 @@ statInfrUI <- function(id) {
                       uiOutput(ns("renderOneSDData"))
                     ) # Uploaded Data tabPanel
                   ) # oneSDTabset navbarPage
-                ) # One Population Proportion
+                ) # One Population Standard Deviation
               ), # "input.siMethod == '1'"
               
               ### ------------ 2 Samples ---------------------------------------------------
@@ -2182,8 +2181,7 @@ statInfrUI <- function(id) {
                                           title = "Side-by-side Boxplot"),
                                         plotOutput(ns("indMeansBoxplot"), height = "400px", width = "auto"),
                                         boxplotDisclaimer,
-                                        br(),
-                                        br()
+                                        br(), br()
                                       ),
                                       
                                       conditionalPanel(
@@ -2192,7 +2190,7 @@ statInfrUI <- function(id) {
                                         
                                         br(),
                                         hr(),
-                                        br(),
+                                        #br(),
                                         titlePanel("Q-Q Plots for Sample 1 and Sample 2"),
                                         br(),
                                         plotOptionsMenuUI(
@@ -2203,8 +2201,7 @@ statInfrUI <- function(id) {
                                           ylab    = "Sample Quantiles",
                                           includeFlip = FALSE),
                                         plotOutput(ns("indMeansQQPlot"), height = "400px", width = "auto"),
-                                        br(),
-                                        br()
+                                        br(), br()
                                       )
                                     ), # indPopMeans Graphs tabPanel
                                     
@@ -2217,7 +2214,7 @@ statInfrUI <- function(id) {
                                   ) # indPopMeansTabset
                                 ), # Two Independent Samples
                                 
-                                #### ---------------- Signed Rank Test --------------------------------------
+                                #### ---------------- Wilcoxon Signed Rank Test --------------------------------------
                                 conditionalPanel(
                                   ns = ns,
                                   condition = "input.popuParameters == 'Wilcoxon Signed Rank Test'",
@@ -2291,7 +2288,7 @@ statInfrUI <- function(id) {
                                   ) # Uploaded Data
                                 ), # Signed Rank Tabs Whole
                                 
-                                #### ---------------- Dependent Pop Means ----------------------------------
+                                #### ---------------- Dependent Population Means ----------------------------------
                                 conditionalPanel(
                                   ns = ns,
                                   condition = "input.popuParameters == 'Dependent Population Means'",
@@ -2324,7 +2321,7 @@ statInfrUI <- function(id) {
                                         uiOutput(ns('depMeansHT')),
                                         br()
                                       ) # Hypothesis Testing
-                                    ), #depPopMeans Analysis tabPanel
+                                    ), # depPopMeans Analysis tabPanel
                                     
                                     tabPanel(
                                       id = ns("depMeansDataCalcs"),
@@ -2341,9 +2338,8 @@ statInfrUI <- function(id) {
                                                br()
                                         )
                                       ),
-                                      br(),
-                                      br()
-                                    ), # Dep means table with calcs
+                                      br(), br()
+                                    ), # Dependent means table with calculations
                                     
                                     tabPanel(
                                       id = ns("depMeansGraphs"),
@@ -2362,10 +2358,9 @@ statInfrUI <- function(id) {
                                           ylab = "Differences (d)",
                                           includeFlip = FALSE),
                                         plotOutput(ns("depMeansQQPlotOutput"), height = "400px", width = "auto"),
-                                        br(),
-                                        br()
+                                        br(), br()
                                       )  
-                                    ), # Dep means graphs tab panel
+                                    ), # Dependent means graphs tab panel
                                     
                                     tabPanel(
                                       id = ns("depPopMeansData"),
@@ -2376,7 +2371,7 @@ statInfrUI <- function(id) {
                                   ) # depPopMeansTabset
                                 ), # Two Dependent Samples
                                 
-                                #### ---------------- 2 Pop Proportions --------------------------------------
+                                #### ---------------- Two Population Proportions --------------------------------------
                                 conditionalPanel(
                                   ns = ns,
                                   condition = "input.popuParameters == 'Population Proportions'",
@@ -2425,7 +2420,7 @@ statInfrUI <- function(id) {
                                   )
                                 ), # Two Population Proportions
                                 
-                                #### ---------------- Wilcoxon Rank Sum --------------------------------------
+                                #### ---------------- Wilcoxon Rank Sum Test --------------------------------------
                                 conditionalPanel(
                                   ns = ns,
                                   condition = "input.popuParameters == 'Wilcoxon rank sum test'",
@@ -2517,7 +2512,7 @@ statInfrUI <- function(id) {
                                   ) # Uploaded Data
                                 ), # Wilcoxon rank sum Tabs whole
 
-                                ### ------------ Two Pop Var ------------------------------------------
+                                ### ------------ Two Population Variances ------------------------------------------
                                 
                                 conditionalPanel(
                                   ns = ns,
@@ -2570,8 +2565,7 @@ statInfrUI <- function(id) {
                                         ),
                                         plotOutput(ns("twoPopVarBoxplot"), height = "400px", width = "auto"),
                                         boxplotDisclaimer,
-                                        br(),
-                                        br()
+                                        br(), br()
                                       ),
                                       
                                       conditionalPanel(
@@ -2591,8 +2585,7 @@ statInfrUI <- function(id) {
                                           includeFlip = FALSE
                                         ),
                                         plotOutput(ns("twoPopVarQQPlot"), height = "400px", width = "auto"),
-                                        br(),
-                                        br()
+                                        br(), br()
                                       )
                                     ), # twoPopVar Graphs
                                     
@@ -2603,11 +2596,11 @@ statInfrUI <- function(id) {
                                       uiOutput(ns("renderTwoPopVarData"))
                                       ) # Uploaded Data
                                     )
-                                  ) # Two Pop Var
+                                  ) # Two Population Variances
               ), # "input.siMethod == '2'"
               
               ### ------------ Multiple Samples ------------------------------------
-              #### ----------- ANOVA -----------------------------------------------
+              #### ----------- One-way ANOVA -----------------------------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.siMethod == 'Multiple' && input.multipleMethodChoice == 'anova'",
@@ -2625,8 +2618,7 @@ statInfrUI <- function(id) {
                     hr(),
                     br(),
                     uiOutput(ns("anovaOutput")),
-                    br(),
-                    br(),
+                    br(), br(),
                     
                     conditionalPanel(
                       ns = ns,
@@ -2644,15 +2636,13 @@ statInfrUI <- function(id) {
                       condition = "input.anovaGraphs.indexOf('Side-by-side Boxplot') > -1",
                       
                       titlePanel("Side-by-side Boxplot"),
-                      br(),
-                      br(),
+                      br(), br(),
                       plotOptionsMenuUI(
                         id       = ns("anovaBoxplot"),
                         plotType = "Boxplot",
                         title    = "Side-by-side Boxplot"),
                       plotOutput(ns("anovaBoxplot"), height = "400px", width = "auto"),
-                      br(),
-                      br(),
+                      br(), br(),
                       boxplotDisclaimer,
                       hr()
                     ),
@@ -2662,8 +2652,7 @@ statInfrUI <- function(id) {
                       condition = "input.anovaGraphs.indexOf('Histogram of Residuals') > -1",
                       
                       titlePanel("Histogram of Residuals"),
-                      br(),
-                      br(),
+                      br(), br(),
                       plotOptionsMenuUI(
                         id    = ns("anovaHistogram"),
                         title = "Histogram of Residuals",
@@ -2671,8 +2660,7 @@ statInfrUI <- function(id) {
                         xlab  = "Residuals",
                         ylab  = "Frequency"),
                       plotOutput(ns("anovaHistogram"), height = "400px", width = "auto"),
-                      br(),
-                      br(),
+                      br(), br(),
                       hr()
                     ),
                     
@@ -2681,8 +2669,7 @@ statInfrUI <- function(id) {
                       condition = "input.anovaGraphs.indexOf('Q-Q Plot of Residuals') > -1",
                       
                       titlePanel("Q-Q Plot of Residuals"),
-                      br(),
-                      br(),
+                      br(), br(),
                       plotOptionsMenuUI(
                         id     = ns("anovaQQplot"),
                         title  = "Q-Q Plot of Residuals",
@@ -2691,8 +2678,7 @@ statInfrUI <- function(id) {
                         colour = "#0F3345",
                         includeFlip = FALSE),
                       plotOutput(ns("anovaQQplot"), height = "400px", width = "auto"),
-                      br(),
-                      br(),
+                      br(), br(),
                       hr()
                     ),
                     
@@ -2701,8 +2687,7 @@ statInfrUI <- function(id) {
                       condition = "input.anovaGraphs.indexOf('Plot Group Means') > -1",
                       
                       titlePanel("Group Means"),
-                      br(),
-                      br(),
+                      br(), br(),
                       plotOptionsMenuUI(
                         id     = ns("anovaMeanPlot"),
                         title  = "Group Means",
@@ -2711,8 +2696,7 @@ statInfrUI <- function(id) {
                         colour = "#0F3345",
                         includeFlip = FALSE),
                       plotOutput(ns("anovaMeanPlot"), height = "400px", width = "auto"),
-                      br(),
-                      br(),
+                      br(), br(),
                       hr()
                     )
                   ),
@@ -2724,9 +2708,9 @@ statInfrUI <- function(id) {
                     uiOutput(ns("anovaUploadedDataView"))
                   )
                 ) #anovaTabset tabsetPanel
-              ), #Multiple Samples (ANOVA)
+              ), # Multiple Samples (one-way ANOVA)
               
-              #### ------------ Kruskal-Wallis ------------------------------------
+              #### ------------ Kruskal-Wallis Test ------------------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.siMethod == 'Multiple' && input.multipleMethodChoice == 'kw'",
@@ -2766,16 +2750,14 @@ statInfrUI <- function(id) {
                       condition = "input.kwGraphs.indexOf('Side-by-side Boxplot') > -1",
                       
                       titlePanel("Side-by-side Boxplot"),
-                      br(),
-                      br(),
+                      br(), br(),
                       plotOptionsMenuUI(
                         id       = ns("kwBoxplot"),
                         plotType = "Boxplot",
                         title    = "Side-by-side Boxplot"
                       ),
                       plotOutput(ns("kwBoxplot"), height = "400px", width = "auto"),
-                      br(),
-                      br(),
+                      br(), br(),
                       boxplotDisclaimer,
                       hr()
                     ),
@@ -2785,8 +2767,7 @@ statInfrUI <- function(id) {
                       condition = "input.kwGraphs.indexOf('Plot Group Means') > -1",
                       
                       titlePanel("Group Means"),
-                      br(),
-                      br(),
+                      br(), br(),
                       plotOptionsMenuUI(
                         id     = ns("kwMeanPlot"),
                         title  = "Group Means",
@@ -2796,8 +2777,7 @@ statInfrUI <- function(id) {
                         includeFlip = FALSE
                       ),
                       plotOutput(ns("kwMeanPlot"), height = "400px", width = "auto"),
-                      br(),
-                      br(),
+                      br(), br(),
                       hr()
                     )
                   ),
@@ -2811,7 +2791,7 @@ statInfrUI <- function(id) {
                 ) #tabsetPanel 
               ),
               
-              ### ------------ Categorical Samples (Chi-Square) ----------------------------
+              ### ------------ Categorical Samples (Chi-Square Tests) ----------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.siMethod == 'Categorical'",
@@ -2827,13 +2807,11 @@ statInfrUI <- function(id) {
                   h4("Observed Frequencies"),
                   br(),
                   DTOutput(ns("chiSqObs"), width = '500px'),
-                  br(),
-                  br(),
+                  br(), br(),
                   h4("Expected Frequencies"),
                   br(),
                   DTOutput(ns("chiSqExp"), width = '500px'),
-                  br(),
-                  br(),
+                  br(), br(),
                   h4("Calculation of the \\( \\chi^2 \\) statistic value"),
                   br(),
                   uiOutput(ns("renderChiSqResults")),
@@ -2841,8 +2819,7 @@ statInfrUI <- function(id) {
                   hr(),
                   br(),
                   uiOutput(ns("chiSqTest")),
-                  br(),
-                  br()
+                  br(), br()
                 ),
                 
                 #### ---------------- Fisher's Exact Test ------------------------------------
@@ -2855,18 +2832,16 @@ statInfrUI <- function(id) {
                   br(),
                   h4("Observed Frequencies"),
                   DTOutput(ns("fishersObs"), width = '500px'),
-                  br(),
-                  br(),
+                  br(), br(), 
                   hr(),
                   br(),
                   h4("Hypothesis Test"),
                   uiOutput(ns("fishersTest")),
-                  br(),
-                  br()
+                  br(), br()
                 ) #Fisher
               ) # input.siMethod == 'Categorical'
-          )) #inferenceData
-        )), #inferenceMP
+          )) # inferenceData
+        )), # inferenceMP
         uiOutput(ns("multipleRawContainer"))
       ) #mainPanel
     ), #sidebarLayout (A comma here is absolutely needed)
@@ -3037,7 +3012,7 @@ statInfrServer <- function(id) {
     onemeanupload_iv$add_rule("oneMeanUserData", ~ if(!(tolower(tools::file_ext(input$oneMeanUserData$name)) %in% c("csv", "txt", "xls", "xlsx"))) "Unsupported file format. Please upload a CSV, TXT, XLS, or XLSX file.")
     onemeanupload_iv$add_rule("oneMeanUserData", ~ if(is.null(OneMeanUploadData())) siUploadErrorMsg(input$oneMeanUserData))
     onemeanupload_iv$add_rule("oneMeanUserData", ~ if(nrow(OneMeanUploadData()) == 0) "File is empty")
-    onemeanupload_iv$add_rule("oneMeanUserData", ~ if(nrow(OneMeanUploadData()) < 3) "Samples must include at least two observations")
+    onemeanupload_iv$add_rule("oneMeanUserData", ~ if(nrow(OneMeanUploadData()) < 2) "Samples must include at least two observations")
 
     # popuSD
     onemeansdknown_iv$add_rule("popuSD", sv_required())
@@ -3071,7 +3046,7 @@ statInfrServer <- function(id) {
     onemeanuploadvar_iv$add_rule("oneMeanVariable", ~ {
       if (!(input$oneMeanVariable %in% names(OneMeanUploadData()))) return(NULL)
       dat <- na.omit(unlist(OneMeanUploadData()[, input$oneMeanVariable]))
-      if (!is.numeric(dat)) return(NULL)   # non-numeric handled by the numeric rule at ~2541; don't run sd() on character data
+      if (!is.numeric(dat)) return(NULL)   # non-numeric handled by the numeric rule; don't run sd() on character data
       if (input$sigmaKnownUpload == "Unknown" && input$inferenceType == 'Hypothesis Testing' && length(dat) > 1 && sd(dat) == 0)
         "No variance in selected column"
     })
@@ -3278,7 +3253,6 @@ statInfrServer <- function(id) {
     depmeansupload_iv$add_rule("depMeansUserData", ~ if(ncol(DepMeansUploadData()) < 2) "File must contain at least 2 distinct 'Before' and 'After' sets of data to choose from for analysis.")
     depmeansupload_iv$add_rule("depMeansUserData", ~ if(nrow(DepMeansUploadData()) < 4) "Samples must include at least three observations.")
  
-    
     depmeansuploadvars_iv$add_rule("depMeansUplSample1", sv_required())
     depmeansuploadvars_iv$add_rule("depMeansUplSample2", sv_required())
     depmeansuploadvars_iv$add_rule("depMeansUplSample1", ~ if(CheckDepUploadSamples() != 0) "'First measurement' and 'Second measurement' must have the same number of observations.")
@@ -3714,7 +3688,7 @@ statInfrServer <- function(id) {
       }
     })
     
-    # Kruskal-Wallis
+    # Kruskal-Wallis Test
     kwmulti_iv$add_rule("kwMultiColumns", ~ if(length(input$kwMultiColumns) < 2) "Please select at least two columns (groups) to conduct the analysis.")
     kwmulti_iv$add_rule("kwMultiColumns", ~ {
       if (checkNumeric(multipleUploadData(), input$kwMultiColumns)) {
@@ -3731,7 +3705,7 @@ statInfrServer <- function(id) {
         "The response variable must be numeric. Please select a column containing numerical data."
       }
     })
-    # Chi-Square
+    # Chi-Square Test
     ChiSqInputRules <- function(iv, inputID) {
       iv$add_rule(inputID, sv_required())
       iv$add_rule(inputID, ~ if(any(is.na(chiSqActiveData()$numeric))) "Fields must be positive integers.")
@@ -4236,9 +4210,8 @@ statInfrServer <- function(id) {
       
       alphaOutput <- tagList(
         withMathJax(),
-        sprintf("For a \\( %s \\)%% Confidence Interval: ",
-                ConfLvl()*100),
-        br(),
+        sprintf("For a \\( %s \\)%% Confidence Interval: ", ConfLvl()*100),
+        br(), br(),
         sprintf("\\( \\alpha = 1 - %s = %s \\)",
                 ConfLvl(),
                 1 - ConfLvl()),
@@ -4264,9 +4237,7 @@ statInfrServer <- function(id) {
                   1 - ConfLvl(),
                   (1 - ConfLvl()) / 2,
                   oneMeanData["Z Critical"]),
-          br(),
-          br(),
-          br()
+          br(), br(), br()
         )
       } else {
         df <- oneMeanData["Sample Size"] - 1
@@ -4282,9 +4253,7 @@ statInfrServer <- function(id) {
                   (1 - ConfLvl()) / 2,
                   df,
                   oneMeanData["T Critical"]),
-          br(),
-          br(),
-          br()
+          br(), br(), br()
         )
       }
       
@@ -4313,9 +4282,7 @@ statInfrServer <- function(id) {
           sprintf("\\( %s = %s \\)",
                   sd,
                   oneMeanData[3]),
-          br(),
-          br(),
-          br()
+          br(), br(), br()
         )
         
       } else {
@@ -4326,9 +4293,7 @@ statInfrServer <- function(id) {
             br(),
             sprintf("\\( \\sigma = %s \\)",
                     oneMeanData[3]),
-            br(),
-            br(),
-            br()
+            br(), br(), br()
           )
         } else {
           givenOutput <- br()
@@ -4375,9 +4340,7 @@ statInfrServer <- function(id) {
                   OneMeanTotaledData()[1],
                   oneMeanData["Sample Size"],
                   oneMeanData["Sample Mean"]),
-          br(),
-          br(),
-          br()
+          br(), br(), br()
         )
       } else {
         formulaOutput <- tagList(
@@ -4399,9 +4362,7 @@ statInfrServer <- function(id) {
                   oneMeanData["Sample Size"],
                   oneMeanData["Sample Size"],
                   oneMeanData[3]),
-          br(),
-          br(),
-          br()
+          br(), br(), br()
         )
       }
     }
@@ -4421,25 +4382,20 @@ statInfrServer <- function(id) {
                 critVal,
                 oneMeanData[3],
                 oneMeanData['Sample Size']),
-        br(),
-        br(),
+        br(), br(),
         sprintf("\\( \\displaystyle \\phantom{CI} = %s \\pm \\left( %g \\cdot %g \\right) \\)",
                 oneMeanData["Sample Mean"],
                 critVal,
                 oneMeanData['Std Error']),
-        br(),
-        br(),
+        br(), br(),
         sprintf("\\( \\displaystyle \\phantom{CI} = %s \\pm %g \\)",
                 oneMeanData["Sample Mean"],
                 oneMeanData['ME']),
-        br(),
-        br(),
+        br(), br(),
         sprintf("\\( \\phantom{CI} = (%g, %g)\\)",
                 oneMeanData["LCL"],
                 oneMeanData["UCL"]),
-        br(),
-        br(),
-        br()
+        br(), br(), br()
       )
       
       return(calcOutput)
@@ -4463,7 +4419,7 @@ statInfrServer <- function(id) {
     printOneMeanHT <- function() {
       
       oneMeanData <- GetOneMeanHT()
-      intrpInfo <- OneMeanHypInfo()
+      intrpInfo <- OnePopHypTestInfo()
       
       if(OneMeanSigma() == 'Known') {
         sdSymbol <- "\\sigma"
@@ -4497,19 +4453,17 @@ statInfrServer <- function(id) {
         sprintf("\\( H_{a}: %s %s\\)",
                 intrpInfo$altHyp,
                 input$hypMean),
-        br(),
-        br(),
+        br(), br(),
         sprintf("\\( \\alpha = %s \\)",
                 SigLvl()),
-        br(),
-        br(),
+        br(), br(),
         p(tags$b("Test Statistic:")))
       
       givenOutput <- printOneMeanGiven()
       formulaOutput <- printOneMeanHTFormula(sdSymbol, testStat)
       pvalOutput <- printHTPVal(oneMeanData["P-Value"], testStat, intrpInfo$alternative, oneMeanData["Test Statistic"], pvalSymbol, reject)
       cvOutput <- printOneMeanHTCV(testStat, reject, region)
-      conclusionOutput <- printHTConclusion(region, reject, suffEvidence, OneMeanHypInfo()$altHyp, input$hypMean)
+      conclusionOutput <- printHTConclusion(region, reject, suffEvidence, OnePopHypTestInfo()$altHyp, input$hypMean)
       
       tagAppendChildren(oneMeanHTOutput, givenOutput, formulaOutput, pvalOutput, cvOutput, conclusionOutput)
     }
@@ -4540,14 +4494,11 @@ statInfrServer <- function(id) {
         sprintf("\\( = \\dfrac{%g}{%g} \\)",
                 oneMeanData[2] - input$hypMean,
                 oneMeanData["Std Error"]),
-        br(),
-        br(),
+        br(), br(),
         sprintf("\\(\\phantom{%s} = %g\\)",
                 testStat,
                 oneMeanData[6]),
-        br(),
-        br(),
-        br()
+        br(), br(), br()
       )
       
       formulaOutput <- tagAppendChild(formulaOutput, calcOutput)
@@ -4563,7 +4514,7 @@ statInfrServer <- function(id) {
         critVal <- paste(oneMeanData["T Critical"])
       }
       
-      if(OneMeanHypInfo()$alternative == "two.sided")
+      if(OnePopHypTestInfo()$alternative == "two.sided")
       {
         critVal <- paste("\\pm", critVal)
       }
@@ -4573,32 +4524,28 @@ statInfrServer <- function(id) {
         cvOutput <- tagList(
           p(tags$b("Using Critical Value Method:")),
           sprintf("Critical Value(s) \\( = %s z_{%s} = %s z_{%s} = %s \\)",
-                  OneMeanHypInfo()$critSign,
-                  OneMeanHypInfo()$critAlph,
-                  OneMeanHypInfo()$critSign,
-                  OneMeanHypInfo()$alphaVal,
+                  OnePopHypTestInfo()$critSign,
+                  OnePopHypTestInfo()$critAlph,
+                  OnePopHypTestInfo()$critSign,
+                  OnePopHypTestInfo()$alphaVal,
                   critVal),
-          br(),
-          br()
+          br(), br()
         )
         
       } else {
-        
         cvOutput <- tagList(
           p(tags$b("Using Critical Value Method:")),
           sprintf("\\( df = n - 1 = %s \\)",
                   oneMeanData["Sample Size"] - 1),
-          br(),
-          br(),
+          br(), br(),
           sprintf("Critical Value(s) \\( = %s t_{%s, \\, df} = %s t_{%s, \\, %s} = %s \\)",
-                  OneMeanHypInfo()$critSign,
-                  OneMeanHypInfo()$critAlph,
-                  OneMeanHypInfo()$critSign,
-                  OneMeanHypInfo()$alphaVal,
+                  OnePopHypTestInfo()$critSign,
+                  OnePopHypTestInfo()$critAlph,
+                  OnePopHypTestInfo()$critSign,
+                  OnePopHypTestInfo()$alphaVal,
                   oneMeanData["Sample Size"] - 1,
                   critVal),
-          br(),
-          br()
+          br(), br()
         )
       }
       
@@ -4607,8 +4554,7 @@ statInfrServer <- function(id) {
                 testStat,
                 region,
                 reject),
-        br(),
-        br(),
+        br(), br(),
         plotOutput(session$ns('oneMeanHTPlot'), width = "75%", height = "300px"),
         br()
       )
@@ -4637,15 +4583,12 @@ statInfrServer <- function(id) {
         sprintf("\\(P = %s = %s\\)",
                 pvalCalc,
                 pValue),
-        br(),
-        br(),
+        br(), br(),
         sprintf("Since \\( P %s %0.2f \\), %s \\( H_{0}\\).",
                 pvalSign,
                 SigLvl(),
                 reject),
-        br(),
-        br(),
-        br()
+        br(), br(), br()
       )
       
       return(pvalOutput)
@@ -4804,8 +4747,8 @@ statInfrServer <- function(id) {
     })
     
     TwoPopVarCI <- function(n1, sd1, n2, sd2, conf_level = 0.95) {
-      df1 <- n1-1
-      df2 <- n2-1
+      df1 <- n1 - 1
+      df2 <- n2 - 1
       
       alpha <- 1 - conf_level
       
@@ -4830,8 +4773,8 @@ statInfrServer <- function(id) {
     }
     
     TwoPopVarHT <- function(n1, sd1, n2, sd2, sig_lvl, alt_hyp = "two.sided", is_variance, naught) {
-      df1 <- n1-1
-      df2 <- n2-1
+      df1 <- n1 - 1
+      df2 <- n2 - 1
       crit_lower <- 0
       crit_upper <- 0
       crit_val <- 0
@@ -4903,15 +4846,15 @@ statInfrServer <- function(id) {
     }
     
     printDegreesFreedom <- function (df1, df2) {
-      n1 <- df1+1
-      n2 <- df2+1
+      n1 <- df1 + 1
+      n2 <- df2 + 1
       
       list(
         sprintf("\\(df_1 = n_1 - 1 = %d - 1 = %d\\)", n1, df1),
         br(), br(),
         sprintf("\\(df_2 = n_2 - 1 = %d - 1 = %d\\)", n2, df2),
-        br(),
-        br())
+        br(), br()
+        )
     }
     
     printFTestPVal <- function(pValue, testStatVal, alternative, pValSign, rejectWord) {
@@ -4970,13 +4913,11 @@ statInfrServer <- function(id) {
           sprintf("\\(\\dfrac{s_1^2}{s_2^2}\\)"),
           sprintf("\\(= \\dfrac{%.4f}{%.4f}\\)", var1, var2),
           sprintf("\\(= %.4f\\)", ratio),
-          br(),
-          br(),
+          br(), br(),
           sprintf("\\(F = \\dfrac{(s_1^2/s_2^2)}{(\\sigma_1^2/\\sigma_2^2)_0}\\)"),
           sprintf("\\(= \\dfrac{%.4f}{%.4f}\\)", ratio, naught),
           sprintf("\\(= %.4f\\)", F_statistic),
-          br(),
-          br()
+          br(), br()
         )
       } else {
         sprintf("\\(\\dfrac{s_1^2}{s_2^2} = \\dfrac{%.4f}{%.4f} = %.4f\\)",
@@ -5002,21 +4943,6 @@ statInfrServer <- function(id) {
                   alpha = 0.4)
       }
     }
-    
-    #   if(altHypothesis == "less") #less
-    #   {
-    #     area[x > critValues] <- NA
-    #   }
-    #   else if(altHypothesis == "two.sided") #twosided
-    #   {
-    #     area[x > critValues[1] & x < critValues[2]] <- NA
-    #   }
-    #   else if(altHypothesis == "greater") #greater
-    #   {
-    #     area[x < critValues] <- NA
-    #   }
-    #   return(area)
-    # }
     
     hypZTestPlot <- function(testStatistic, critValue, altHypothesis){
 
@@ -5363,19 +5289,16 @@ statInfrServer <- function(id) {
                 nullHyp),
         br(),
         sprintf("\\( H_{a}: \\) At least two means differ"),
-        br(),
-        br(),
+        br(), br(),
         sprintf("\\( \\alpha = %s \\)",
                 sigLvl),
-        br(),
-        br(),
+        br(), br(),
         sprintf("\\( n = %s \\)",
                 anovaOneWayResults()$count),
         br(),
         sprintf("\\( k = %s \\)",
                 numGroups),
-        br(),
-        br()
+        br(), br()
       )
       
       return(hypothesis)
@@ -5390,8 +5313,7 @@ statInfrServer <- function(id) {
         #br(),
         p(tags$b("Numerical Summaries:")),
         DTOutput(session$ns("oneWayFactorTable"), width = '600px'),
-        br(),
-        br(),
+        br(), br(),
         p(tags$b("ANOVA Table Formulas:")),
         withMathJax(
           uiOutput(session$ns("oneWayAnovaTableTemplate"))
@@ -5401,8 +5323,7 @@ statInfrServer <- function(id) {
         p(tags$b("ANOVA Table:")),
         uiOutput(session$ns("oneWayAnovaTable"), width = '900px'),
         ## uiOutput(session$ns("oneWayAnovaTableHTML"), width = '900px'),
-        #br(),
-        br(),
+        br(), #br(),
         p(tags$b("Test Statistic:")),
         formatLaTeXBigOrSmallNumbers(
           sprintf("\\( F = \\dfrac{MSB}{MSE} = \\dfrac{%.4f}{%.4f} = %.4f \\)",
@@ -5410,9 +5331,7 @@ statInfrServer <- function(id) {
                   anovaOneWayResults()$test[2,"Mean Sq"],
                   anovaOneWayResults()$test[1,"F value"])
         ),
-        br(),
-        br(),
-        br()
+        br(), br(), br()
       )
     }
     
@@ -5536,7 +5455,7 @@ statInfrServer <- function(id) {
       
       pValue <- data[1, "Pr(>F)"]
       
-      # format p value
+      # Format p-value
       if (pValue < 0.0001 && pValue > 0) {
         data[1, "Pr(>F)"] <- "P < 0.0001"
       } else {
@@ -5545,14 +5464,14 @@ statInfrServer <- function(id) {
 
       displayData <- matrix("", nrow = 3, ncol = 5)
       
-      # btwn groups
+      # Between groups
       displayData[1, ] <- c(sprintf("%.0f", data[1, "Df"]), sprintf("%.4f", data[1, "Sum Sq"]),
         sprintf("%.4f", data[1, "Mean Sq"]), sprintf("%.4f", data[1, "F value"]), data[1, "Pr(>F)"])
       
-      # within groups
+      # Within groups
       displayData[2, ] <- c(sprintf("%.0f", data[2, "Df"]),  sprintf("%.4f", data[2, "Sum Sq"]), sprintf("%.4f", data[2, "Mean Sq"]), "*", "")
       
-      # total
+      # Total
       displayData[3, ] <- c(sprintf("%.0f", sum(data[, "Df"])), sprintf("%.4f", sum(data[, "Sum Sq"])), "*", "*", "")
       
       rownames(displayData) <- c("Between Groups (Model)", "Within Groups (Error)", "Total")
@@ -5660,15 +5579,12 @@ statInfrServer <- function(id) {
         sprintf("\\( P = %s = %s\\)",
                 pvalCalc,
                 pValue),
-        br(),
-        br(),
+        br(), br(),
         sprintf("Since \\( P %s %0.2f \\), %s \\( H_{0}\\).",
                 pValSymbol,
                 sigLvl,
                 reject),
-        br(),
-        br(),
-        br()
+        br(), br(), br()
       )
     }
     
@@ -5686,12 +5602,10 @@ statInfrServer <- function(id) {
         sprintf("Since the test statistic \\( F \\) falls within the %s region, %s \\( H_{0}\\).",
                 region,
                 reject),
-        #br(),
-        br(),
-        br(),
+        
+        br(), br(), #br(),
         plotOutput(session$ns("oneWayAnovaPlot"), width = "50%", height = "400px"),
-        br(),
-        br()
+        br(), br()
       )
     }
     
@@ -5864,17 +5778,14 @@ statInfrServer <- function(id) {
       chiSqOutput <- tagList(
         withMathJax(),
         titlePanel("5-Step Process"),
-        br(),
-        br(),
+        br(), br(),
         sprintf("\\( H_{0} \\): The Row variable and Column variable are not associated (independent)"),
         br(),
         sprintf("\\( H_{a} \\): The Row variable and Column variable are associated (dependent)"),
-        br(),
-        br(),
+        br(), br(),
         sprintf("\\( \\alpha = %s \\)",
                 sigLvl),
-        br(),
-        br()
+        br(), br()
       )
       
       if(input$chisquareDimension == '2 x 2' && input$chiSquareYates) {
@@ -5908,23 +5819,16 @@ statInfrServer <- function(id) {
       formula <- tagList(
         p(tags$b("Test Statistic:")),
         sprintf("\\( \\chi^2 = \\large{\\displaystyle \\sum{ \\dfrac{(O - E)^2}{E} } } \\)"),
-        br(),
-        br(),
+        br(), br(),
         sprintf("\\( \\phantom{\\chi^2} =  %s \\)",
                 chiSqSum),
-        br(),
-        br(),
-        br(),
+        br(), br(), br(),
         sprintf("\\( \\phantom{\\chi^2} =  %s \\)",
                 chiSqSmplf),
-        br(),
-        br(),
-        br(),
+        br(), br(), br(),
         sprintf("\\( \\phantom{\\chi^2} = %s \\)",
                 chiSqStat),
-        br(),
-        br(),
-        br()
+        br(), br(), br()
       )
       
       return(formula)
@@ -5953,23 +5857,16 @@ statInfrServer <- function(id) {
         formula <- tagList(
           p(tags$b("Test Statistic:")),
           sprintf("\\( \\chi^2_{Yates} = \\large{ \\sum{ \\dfrac{(|O - E| - 0.5)^2}{E} } } \\)"),
-          br(),
-          br(),
+          br(), br(),
           sprintf("\\( \\phantom{\\chi^2} =  %s \\)",
                   chiSqSum),
-          br(),
-          br(),
-          br(),
+          br(), br(), br(),
           sprintf("\\( \\phantom{\\chi^2} =  %s \\)",
                   chiSqSmplf),
-          br(),
-          br(),
-          br(),
+          br(), br(), br(),
           sprintf("\\( \\phantom{\\chi^2} = %0.4f \\)",
                   chiSqStat),
-          br(),
-          br(),
-          br()
+          br(), br(), br()
         )
       } else {
         disclaimer <- tagList(
@@ -5977,8 +5874,7 @@ statInfrServer <- function(id) {
                  case because the correction factor is greater than |O - E| for
                  one or more of the differences.*")
           ),
-          br(),
-          br()
+          br(), br()
         )
         formula <- tagAppendChildren(PrintChiSqFormula(chiSqStat), disclaimer)
       }
@@ -6001,15 +5897,12 @@ statInfrServer <- function(id) {
         sprintf("\\( P = %s = %s\\)",
                 pvalCalc,
                 pValue),
-        br(),
-        br(),
+        br(), br(),
         sprintf("Since \\( P %s %0.2f \\), %s \\( H_{0}\\).",
                 pValSymbol,
                 sigLvl,
                 reject),
-        br(),
-        br(),
-        br()
+        br(), br(), br()
       )
       
       return(pValOutput)
@@ -6027,17 +5920,13 @@ statInfrServer <- function(id) {
               alpha,
               df,
               critVal),
-        br(),
-        br(),
+        br(), br(),
         sprintf("Since the test statistic \\( (\\chi^2)\\) falls within the %s region, %s \\( H_{0}\\).",
                 region,
                 reject),
-        br(),
-        br(),
-        br(),
+        br(), br(), br(),
         plotOutput(session$ns("chiSqPlot"), width = "50%", height = "400px"),
-        br(),
-        br()
+        br(), br()
       )
     }
     
@@ -6088,17 +5977,14 @@ statInfrServer <- function(id) {
       
       fishersOutput <- tagList(
         withMathJax(),
-        br(),
-        br(),
+        br(), br(),
         sprintf("\\( H_{0} \\): The Row variable and Column variable are not associated (independent)"),
         br(),
         sprintf("\\( H_{a} \\): The Row variable and Column variable are associated (dependent)"),
-        br(),
-        br(),
+        br(), br(),
         sprintf("\\( \\alpha = %s \\)",
                 sigLvl),
-        br(),
-        br()
+        br(), br()
       )
       
       fishersPVal <- PrintFishersPVal(pValue, pValSymbol, sigLvl, reject)
@@ -6114,8 +6000,7 @@ statInfrServer <- function(id) {
         tagList(
           p(tags$b("P-Value:")),
           sprintf("\\( p = \\dfrac{(a + b)! \\; (c + d)! \\; (a + c)! \\; (b + d)!}{a! \\; b! \\; c! \\; d! \\; n!} \\)"),
-          br(),
-          br(),
+          br(), br(),
           sprintf("\\( \\phantom{p} = \\dfrac{(%s + %s)! \\; (%s + %s)! \\; (%s + %s)! \\; (%s + %s)!}{%s! \\; %s! \\; %s! \\; %s! \\; %s!} \\)",
                   fishersData[1,1],
                   fishersData[1,2],
@@ -6130,32 +6015,27 @@ statInfrServer <- function(id) {
                   fishersData[2,1],
                   fishersData[2,2],
                   fishersData[3,3]),
-          br(),
-          br(),
+          br(), br(),
           sprintf("\\( \\phantom{p} = %s \\)",
                   pValue),
-          br(),
-          br(),
+          br(), br(),
           sprintf("Since \\( p %s %0.2f \\), %s \\( H_{0}\\).",
                   pValSymbol,
                   sigLvl,
                   reject),
-          br(),
-          br()
+          br(), br()
         )
       } else {
         tagList(
           p(tags$b("P-Value:")),
           sprintf("\\( p = %s \\)",
                   pValue),
-          br(),
-          br(),
+          br(), br(),
           sprintf("Since \\( p %s %0.2f \\), %s \\( H_{0}\\).",
                   pValSymbol,
                   sigLvl,
                   reject),
-          br(),
-          br()
+          br(), br()
         )
       }
     }
@@ -6371,7 +6251,7 @@ statInfrServer <- function(id) {
       }
     })
 
-    ### ------------ One Mean reactives ------------------------------------------
+    ### ------------ One Population Mean reactives ------------------------------------------
 
     oneMeanCalcPressed <- reactiveVal(FALSE)
 
@@ -6394,7 +6274,7 @@ statInfrServer <- function(id) {
       if (is.null(fileInputs$oneMeanStatus)) {
         return(NULL)
       } else if (fileInputs$oneMeanStatus == 'uploaded') {
-        return(input$file1)
+        return(input$file1) # @Jacie What is file1?        
       } else if (fileInputs$oneMeanStatus == 'reset') {
         return(NULL)
       }
@@ -6416,35 +6296,27 @@ statInfrServer <- function(id) {
       return(totaled)
     })
     
-    OneMeanHypInfo <- reactive({
-      hypTestSymbols <- list()
+    OnePopHypTestInfo <- reactive({
+      req(input$popuParameter, input$altHypothesis)
       
-      if(input$altHypothesis == "3"){
-        hypTestSymbols$alternative <- "greater"
-        hypTestSymbols$nullHyp <- "\\mu \\leq"
-        hypTestSymbols$altHyp <- "\\mu \\gt"
-        hypTestSymbols$critAlph <- "\\alpha"
-        hypTestSymbols$critSign <- ""
-        hypTestSymbols$alphaVal <- SigLvl()
-      }
-      else if(input$altHypothesis == "2"){
-        hypTestSymbols$alternative <- "two.sided"
-        hypTestSymbols$nullHyp <- "\\mu ="
-        hypTestSymbols$altHyp <- "\\mu \\neq"
-        hypTestSymbols$critAlph <- "\\alpha/2"
-        hypTestSymbols$critSign <- "\\pm"
-        hypTestSymbols$alphaVal <- SigLvl()/2
-      }
-      else{
-        hypTestSymbols$alternative <- "less"
-        hypTestSymbols$nullHyp <- "\\mu \\geq"
-        hypTestSymbols$altHyp <- "\\mu \\lt"
-        hypTestSymbols$critAlph <- "\\alpha"
-        hypTestSymbols$critSign <- "-"
-        hypTestSymbols$alphaVal <- SigLvl()
-      }
+      param <- switch(input$popuParameter,
+                      "Population Mean"               = "\\mu",
+                      "Population Standard Deviation" = "\\sigma",
+                      "Population Proportion"         = "p"
+      )
       
-      return(hypTestSymbols)
+      info <- switch(input$altHypothesis,
+                     "3" = list(alternative = "greater",   null = "\\leq", alt = "\\gt",
+                                critAlph = "\\alpha",   critSign = "",      alphaVal = SigLvl()),
+                     "2" = list(alternative = "two.sided", null = "=",     alt = "\\neq",
+                                critAlph = "\\alpha/2", critSign = "\\pm",  alphaVal = SigLvl() / 2),
+                     list(alternative = "less",            null = "\\geq", alt = "\\lt",
+                          critAlph = "\\alpha",         critSign = "-",     alphaVal = SigLvl())
+      )
+      
+      info$nullHyp <- paste(param, info$null)
+      info$altHyp  <- paste(param, info$alt)
+      info
     })
     
     OneMeanSigma <- reactive({
@@ -6541,7 +6413,7 @@ statInfrServer <- function(id) {
       sigmaSampOne <- input$popuSD
       
       oneMeanZTest <- ZTest(nSampOne, xbarSampOne, sigmaSampOne, hypMeanSampOne,
-                            OneMeanHypInfo()$alternative, SigLvl())
+                            OnePopHypTestInfo()$alternative, SigLvl())
       oneMeanZTest["Z Critical"] <- round(oneMeanZTest["Z Critical"], cvDigits)
       
       return (oneMeanZTest)
@@ -6563,7 +6435,7 @@ statInfrServer <- function(id) {
       hypMeanVal <- input$hypMean
       
       oneMeanZTest <- ZTest(sampleSize, sampleMean, popuSD, hypMeanVal,
-                            OneMeanHypInfo()$alternative, SigLvl())
+                            OnePopHypTestInfo()$alternative, SigLvl())
       oneMeanZTest["Z Critical"] <- round(oneMeanZTest["Z Critical"], cvDigits)
       
       return (oneMeanZTest)
@@ -6578,7 +6450,7 @@ statInfrServer <- function(id) {
       sSampOne <- input$sampSD
       
       oneMeanTTest <- TTest(nSampOne, xbarSampOne, sSampOne, hypMeanSampOne,
-                            OneMeanHypInfo()$alternative, SigLvl())
+                            OnePopHypTestInfo()$alternative, SigLvl())
       oneMeanTTest["T Critical"] <- round(oneMeanTTest["T Critical"], cvDigits)
       
       return(oneMeanTTest)
@@ -6600,7 +6472,7 @@ statInfrServer <- function(id) {
       hypMeanVal <- input$hypMean
       
       oneMeanTTest <- TTest(sampleSize, sampleMean, sampleSD, hypMeanVal,
-                            OneMeanHypInfo()$alternative, SigLvl())
+                            OnePopHypTestInfo()$alternative, SigLvl())
       oneMeanTTest["T Critical"] <- round(oneMeanTTest["T Critical"], cvDigits)
       
       return(oneMeanTTest)
@@ -6623,7 +6495,6 @@ statInfrServer <- function(id) {
         } else {
           oneMeanCI <- OneMeanTIntRaw()
         }
-        
       }
       
       return(oneMeanCI)
@@ -6647,7 +6518,6 @@ statInfrServer <- function(id) {
         } else {
           oneMeanHT <- OneMeanTTestRaw()
         }
-        
       }
       
       return(oneMeanHT)
@@ -6751,33 +6621,17 @@ statInfrServer <- function(id) {
       return(sigmaKnown)
     })
     
-    IndMeansHypInfo <- reactive({
-      hypTestSymbols <- list()
+    TwoPopHypTestInfo <- reactive({
+      req(input$altHypothesis2)
       
-      if(input$altHypothesis2 == "3"){
-        hypTestSymbols$alternative <- "greater"
-        hypTestSymbols$nullHyp <- "\\leq"
-        hypTestSymbols$altHyp <- "\\gt"
-        hypTestSymbols$critAlph <- "\\alpha"
-        hypTestSymbols$critSign <- ""
-        hypTestSymbols$alphaVal <- SigLvl()
-      }
-      else if(input$altHypothesis2 == "2"){
-        hypTestSymbols$alternative <- "two.sided"
-        hypTestSymbols$nullHyp <- "="
-        hypTestSymbols$altHyp <- "\\neq"
-        hypTestSymbols$critAlph <- "\\alpha/2"
-        hypTestSymbols$critSign <- "\\pm"
-        hypTestSymbols$alphaVal <- SigLvl()/2
-      }
-      else{
-        hypTestSymbols$alternative <- "less"
-        hypTestSymbols$nullHyp <- "\\geq"
-        hypTestSymbols$altHyp <- "\\lt"
-        hypTestSymbols$critAlph <- "\\alpha"
-        hypTestSymbols$critSign <- "-"
-        hypTestSymbols$alphaVal <- SigLvl()
-      }
+      hypTestSymbols <- switch(input$altHypothesis2,
+                               "3" = list(alternative = "greater",   nullHyp = "\\leq", altHyp = "\\gt",
+                                          critAlph = "\\alpha",   critSign = "",     alphaVal = SigLvl()),
+                               "2" = list(alternative = "two.sided", nullHyp = "=",     altHyp = "\\neq",
+                                          critAlph = "\\alpha/2", critSign = "\\pm", alphaVal = SigLvl() / 2),
+                               list(alternative = "less",            nullHyp = "\\geq", altHyp = "\\lt",
+                                    critAlph = "\\alpha",         critSign = "-",    alphaVal = SigLvl())
+      )
       
       return(hypTestSymbols)
     })
@@ -6829,7 +6683,7 @@ statInfrServer <- function(id) {
       
       muNaught <- input$indMeansMuNaught
       
-      twoSampZTest <- TwoSampZTest(data$xbar1, data$sd1, data$n1, data$xbar2, data$sd2, data$n2, IndMeansHypInfo()$alternative, SigLvl(), muNaught)
+      twoSampZTest <- TwoSampZTest(data$xbar1, data$sd1, data$n1, data$xbar2, data$sd2, data$n2, TwoPopHypTestInfo()$alternative, SigLvl(), muNaught)
       twoSampZTest["Z Critical"] <- round(twoSampZTest["Z Critical"], cvDigits)
       
       return(twoSampZTest)
@@ -6848,13 +6702,13 @@ statInfrServer <- function(id) {
       
       muNaught <- input$indMeansMuNaught
       
-      twoSampTTest <- TwoSampTTest(data$xbar1, data$sd1, data$n1, data$xbar2, data$sd2, data$n2, data$sigmaEqual, IndMeansHypInfo()$alternative, SigLvl(), muNaught)
+      twoSampTTest <- TwoSampTTest(data$xbar1, data$sd1, data$n1, data$xbar2, data$sd2, data$n2, data$sigmaEqual, TwoPopHypTestInfo()$alternative, SigLvl(), muNaught)
       twoSampTTest["T Critical"] <- round(twoSampTTest["T Critical"], cvDigits)
       
       return(twoSampTTest)
     })
     
-    ### ------------ Wilcoxon Rank Sum Reactives -----------------------------------
+    ### ------------ Wilcoxon Rank Sum Test Reactives -----------------------------------
     
     output$wilcoxonShowSheetPicker <- reactive({
       if (is.null(input$wilcoxonUpl)) return(FALSE)
@@ -6898,7 +6752,7 @@ statInfrServer <- function(id) {
       combined_data <- c(data$samp1, data$samp2)
       pooled_sd <- sd(combined_data)
       
-      wRankSumTTest <- TTest(n_total, pooled_mean, pooled_sd, 0, IndMeansHypInfo()$alternative, SigLvl())
+      wRankSumTTest <- TTest(n_total, pooled_mean, pooled_sd, 0, TwoPopHypTestInfo()$alternative, SigLvl())
       wRankSumTTest["T Critical"] <- round(wRankSumTTest["T Critical"], cvDigits)
       
       return(wRankSumTTest)
@@ -6987,13 +6841,13 @@ statInfrServer <- function(id) {
       
       data <- GetDepMeansData()
       
-      depMeansTTest <- TTest(data$n, data$dbar, data$sd, data$muNaught, IndMeansHypInfo()$alternative, SigLvl())
+      depMeansTTest <- TTest(data$n, data$dbar, data$sd, data$muNaught, TwoPopHypTestInfo()$alternative, SigLvl())
       depMeansTTest["T Critical"] <- round(depMeansTTest["T Critical"], cvDigits)
       
       return(depMeansTTest)
     })
     
-    ### ------------ Signed Rank Test Reactives ------------------------------------------
+    ### ------------ Wilcoxon Signed Rank Test Reactives ------------------------------------------
     rv <- reactiveValues(
       calculatePressed = FALSE,
       allowColumnValidation = TRUE
@@ -7041,7 +6895,7 @@ statInfrServer <- function(id) {
       combined_data <- c(data$samp1, data$samp2)
       pooled_sd <- sd(combined_data)
       
-      signedRankTTest <- TTest(n_total, pooled_mean, pooled_sd, 0, IndMeansHypInfo()$alternative, SigLvl())
+      signedRankTTest <- TTest(n_total, pooled_mean, pooled_sd, 0, TwoPopHypTestInfo()$alternative, SigLvl())
       signedRankTTest["T Critical"] <- round(signedRankTTest["T Critical"], cvDigits)
       
       return(signedRankTTest)
@@ -7121,7 +6975,7 @@ statInfrServer <- function(id) {
       )
     })
     
-    ### ------------ Two Prop Reactives ------------------------------------------
+    ### ------------ Two Population Proportions Reactives ------------------------------------------
     checkTwoProp <- reactive({
       
       if(is.na(input$numSuccesses1) || is.na(input$numSuccesses2)) {
@@ -7139,7 +6993,7 @@ statInfrServer <- function(id) {
         checkTwoProp() == 0
     })
     
-    ### ------------ Two Pop Var Reactives --------------------------------------
+    ### ------------ Two Population Variances Reactives --------------------------------------
     GetTwoPopVarData <- reactive({
       req(siValid())
       
@@ -7249,7 +7103,7 @@ statInfrServer <- function(id) {
       return(dat)
     })
     
-    ### ------------ ANOVA Reactives ---------------------------------------------
+    ### ------------ One-way ANOVA Reactives ---------------------------------------------
     output$multipleShowSheetPicker <- reactive({
       if (is.null(input$multipleUserData)) return(FALSE)
       tolower(tools::file_ext(input$multipleUserData$name)) %in% c("xls", "xlsx")
@@ -7331,7 +7185,7 @@ statInfrServer <- function(id) {
       return(results)
     })
     
-    ### ------------ Kruskal-Wallis Reactives ------------------------------------   
+    ### ------------ Kruskal-Wallis Test Reactives ------------------------------------   
     kwStackedIsValid <- eventReactive(
       list(input$kwResponse, input$kwFactors),
       {
@@ -7431,6 +7285,8 @@ statInfrServer <- function(id) {
       
       return(critVal)
     })
+    
+    ## The above criticalValue() refers to nonexistent input$confLeveln.
     
     #  ========================================================================= #
     ## -------- Outputs --------------------------------------------------------
@@ -7611,7 +7467,7 @@ statInfrServer <- function(id) {
           errorClass = "myClass")
       }
       
-      #### ---------------- One Prop Validation
+      #### ---------------- One Population Proportion Validation
       if(!oneprop_iv$is_valid()) {
         validate(
           need(input$numSuccesses, "Numeric value for Number of Successes (x) required."),
@@ -7771,7 +7627,7 @@ statInfrServer <- function(id) {
           errorClass = "myClass")
       }
       
-      ### ---------------- Wilcoxon Rank Sum Validation
+      ### ---------------- Wilcoxon Rank Sum Test Validation
       if(!wilcoxonraw_iv$is_valid()) {
         validate(
           need(input$rankSumRaw1, "Sample 1 data must contain at least three numeric values.") %then%
@@ -8019,7 +7875,7 @@ statInfrServer <- function(id) {
           errorClass = "myClass")
       }
       
-      #### ---------------- Two Population Proportion Validation
+      #### ---------------- Two Population Proportions Validation
       if (!twopropht_iv$is_valid()) {
         validate(
           need(checkTwoProp() > 0, "Unable to calculate test statistic (Division by Zero)
@@ -8077,7 +7933,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         )
       }
       
-      #### ---------------- Two Pop Variance Validation
+      #### ---------------- Two Population Variances Validation
       
       if (!twopopvarn_iv$is_valid()) {
         validate(
@@ -8192,7 +8048,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           errorClass = "myClass")
       }
       
-      #### ---------------- ANOVA and KW Upload Validation
+      #### ---------------- One-way ANOVA and Kruskal-Wallis Test Upload Validation
       if(!multipleUploadValid()) {
         if(is.null(input$multipleUserData)) {
           validate("Please upload a file.")
@@ -8212,7 +8068,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           errorClass = "myClass")
       }
       
-      #### ---------------- ANOVA Validation
+      #### ---------------- One-way ANOVA Validation
       if(!anovamulti_iv$is_valid()) {
         validate(
           need(length(input$anovaMultiColumns) >= 2, "Please select at least two columns (groups) to conduct the analysis."),
@@ -8257,7 +8113,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         )
       }
       
-      #### ---------------- Kruskal-Wallis Validation    
+      #### ---------------- Kruskal-Wallis Test Validation    
       if(!kwmulti_iv$is_valid()) {
         validate(
           need(length(input$kwMultiColumns) >= 2, "Please select at least two columns (groups) to conduct the analysis."),
@@ -8289,7 +8145,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         )
       }
       
-      #### ---------------- Chi-Square Validation
+      #### ---------------- Chi-Square Test Validation
       if(!chiSq2x2_iv$is_valid()) {
         validate(
           need(input$chiSqInput2x2, "Fields must be positive integers."),
@@ -8383,7 +8239,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       }
     })
     
-    ### ------------ One Mean Outputs --------------------------------------------
+    ### ------------ One Population Mean Outputs --------------------------------------------
     
     output$oneMeanUploadStatus <- renderUI({
       req(input$oneMeanUserData)
@@ -8462,7 +8318,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         }
       }
       
-      intrpInfo <- OneMeanHypInfo()
+      intrpInfo <- OnePopHypTestInfo()
       htPlotCritVal <- oneMeanData[4]
       
       if(sigmaKnown== 'Known') {
@@ -8548,7 +8404,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
 
     observeEvent(input[["oneMeanHistogram-Density"]], siSyncHistogramYlab("oneMeanHistogram"), ignoreInit = TRUE)
 
-    ### ------------ One Sample Standard Deviation Outputs -----------------------
+    ### ------------ One Population Standard Deviation Outputs -----------------------
     #### ---- Uploaded Data tab: immediate preview (ML-style) ----
     output$renderOneSDData <- siUploadContainer(
       function() siUploadPreviewState(input$sdDataAvailability, onesdupload_iv$is_valid()),
@@ -8579,7 +8435,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       )
     })
 
-    #### ---- One population standard deviation confidence interval CI ----
+    #### ---- One Population Standard Deviation CI ----
     output$oneSDCI <- renderUI({
       req(input$popuParameter == "Population Standard Deviation")
       req(input$siMethod == "1")
@@ -8631,18 +8487,16 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         br(),
         sprintf("\\( s^2 = %s \\)",
                 s2Display),
-        br(),
-        br(),
+        br(), br(),
 
         sprintf("For a %s Confidence Interval:", input$confidenceLevel),
-        br(),
+        br(), br(),
         sprintf("\\( \\alpha = 1 - %0.2f = %0.2f \\)", 1 - oneSDCIalpha, oneSDCIalpha),
         br(),
         sprintf("\\(  df = n - 1 = %d - 1 = %d \\)",
                 oneSDData()$n,
                 oneSDData()$n - 1),
-        br(),
-        br(),
+        br(), br(),
         sprintf("\\( \\chi^2_{\\alpha/2,\\,df} = \\chi^2_{%0.2f / 2,\\,%d} = \\chi^2_{%0.3f,\\,%d} = %0.3f \\).",
                 oneSDCIalpha,
                 oneSDCIdf,
@@ -8657,9 +8511,9 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                 (critOneSSDRight <- 1 - oneSDCIalpha/2),
                 oneSDCIdf,
                 (oneSSDRight <- qchisq(p = 1 - critOneSSDRight, df = oneSDCIdf))),
-        br(),
-
-        br(), tags$b("Confidence Interval for Population Standard Deviation (\\( \\sigma \\)):"), br(), br(),
+        br(), br(),
+        tags$b("Confidence Interval for Population Standard Deviation (\\( \\sigma \\)):"),
+        br(), br(),
 
         sprintf(r"---{\(
           CI = \displaystyle
@@ -8667,9 +8521,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           \sqrt{\frac{df}{\chi^2_{\alpha/2,\,df}}} \cdot s, \;\:
           \sqrt{\frac{df}{\chi^2_{1 - \alpha/2,\,df}}} \cdot s
           \right) \)}---"),
-        br(),
-        br(),
-        br(),
+        br(), br(), br(),
         
         sprintf(r"---(
           \(
@@ -8690,16 +8542,14 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           sDisplay, #s
           (oneSSDLowerPopStdDev <- sqrt(oneSDCIdf / oneSSDLeft) * oneSDData()$s),
           (oneSSDUpperPopStdDev <- sqrt(oneSDCIdf / oneSSDRight) * oneSDData()$s)),
-        br(),
-        br(),
+        br(), br(),
 
         ## Step three
         tags$b("Interpretation:"), br(),
         sprintf("We are %s confident that the population standard deviation (\\( \\sigma \\)) is between \\( %0.4f \\) and \\( %0.4f \\).",
                 input$confidenceLevel, oneSSDLowerPopStdDev, oneSSDUpperPopStdDev),
 
-        br(),
-        br(),
+        br(), br(),
         tags$b("Confidence Interval for Population Variance (\\( \\sigma^2 \\)):"), br(), br(),
 
         sprintf(r"---{\(
@@ -8708,9 +8558,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           \frac{df}{\chi^2_{\alpha/2,\,df}} \cdot s^2, \;\:
           \frac{df}{\chi^2_{1 - \alpha/2,\,df}} \cdot s^2
           \right) \)}---"),
-        br(),
-        br(),
-        br(),
+        br(), br(), br(),
 
         sprintf(r"---(
           \(
@@ -8731,8 +8579,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           s2Display, # s^2
           (oneSSDLowerPopVar <- (oneSDCIdf / oneSSDLeft) * oneSDData()$s^2),
           (oneSSDUpperPopVar <- (oneSDCIdf / oneSSDRight) * oneSDData()$s^2)),
-        br(),
-        br(),
+        br(), br(),
 
         tags$b("Interpretation:"), br(),
         sprintf("We are %s confident that the population variance (\\( \\sigma^2 \\)) is between \\( %0.4f \\) and \\( %0.4f \\).",
@@ -8751,17 +8598,17 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         ## lower.tail will be false when the alternative hypothesis is >.
         isLeftTailed = input$altHypothesis %in% c(1, 2);
         
-        ## Establish the strings to use in MathJax-supported LaTeX for the hypotheses and relations.
+        ## NEW: the hypothesis operators come from the shared reactive
+        hyp <- OnePopHypTestInfo()
+        nullHypString <- hyp$null
+        altHypString  <- hyp$alt
+        
         if (input$altHypothesis == 1) {
-          nullHypString <- "\\geq";
-          altHypString <- "\\lt";
           pValueMethodRelationalOperatorString <- "\\lt";
           chiSqCValue <- qchisq(SigLvl(), degreesOfFreedom);
           chiSqPValue <- pchisq(chiSqTestStatistic, degreesOfFreedom, lower.tail = isLeftTailed);
         } else if (input$altHypothesis == 2) {
-          nullHypString <- "=";
-          altHypString <- "\\ne";
-          pValueMethodRelationalOperatorString <- "\\lt"; 
+          pValueMethodRelationalOperatorString <- "\\lt";
           chiSqCValueLower <- qchisq(SigLvl()/2, degreesOfFreedom);
           chiSqCValueUpper <- qchisq(1 - SigLvl()/2, degreesOfFreedom);
           chiSqCValue <- c(chiSqCValueLower, chiSqCValueUpper)
@@ -8771,8 +8618,6 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           chiSqPValue <- 2 * min(pchisq(chiSqTestStatistic, degreesOfFreedom, lower.tail = TRUE),
                                  pchisq(chiSqTestStatistic, degreesOfFreedom, lower.tail = FALSE))
         } else {
-          nullHypString <- "\\leq";
-          altHypString <- "\\gt";
           pValueMethodRelationalOperatorString <- "\\gt";
           chiSqCValue <- qchisq(1 - SigLvl(), degreesOfFreedom);
           chiSqPValue <- pchisq(chiSqTestStatistic, degreesOfFreedom, lower.tail = isLeftTailed);
@@ -8987,8 +8832,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         sprintf(r"--[\( s = %s \)]--", sDisplay), br(),
         sprintf(r"--[\( \sigma_0 = %s \)]--", sigma0Display), br(),
         
-        br(),
-        br(),
+        br(), br(),
         p(r"--[
             \(
             \displaystyle \chi^2 = \frac{(n-1)s^2}{\sigma^2_0}
@@ -9005,8 +8849,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           oneSDData()$n,  sDisplay,  sigma0Display, chiSqTestStatistic
         ),
         
-        br(),
-        br(),
+        br(), br(),
         p(tags$b("Using P-Value Method:")),
         if (input$altHypothesis == 2) {
           sprintf("\\( P = 2 \\times min(P\\left( \\chi^2 \\le %0.4f \\right), P\\left( \\chi^2 \\ge %0.4f \\right)) = %0.4f \\)",
@@ -9019,16 +8862,13 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                   sprintf("%0.4f", chiSqTestStatistic),
                   chiSqPValue)
         },
-        br(),
-        br(),
+        br(), br(),
         rejectionOrAcceptanceStatement, br(),
         
-        br(),
-        br(),
+        br(), br(),
         p(tags$b("Using Critical Value Method:")),
         sprintf("\\(df = n - 1 = %d - 1 = %d\\)", oneSDData()$n, degreesOfFreedom), 
-        br(),
-        br(),
+        br(), br(),
         if (input$altHypothesis != 2) {
           HTML(sprintf("Critical value(s): \\( \\chi^2_{%0.2f,\\,%d} = %0.4f \\) <br/>",
                        SigLvl(),
@@ -9134,7 +8974,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         
         br(),
         
-        ### FUTURE WORK: Revisit chi-square plots as they are currently bugged
+        ### FUTURE WORK: Revisit Chi-square plots as they are currently bugged
         #plotOutput(session$ns("onePopulationSDHTChiSqPlot"), width = "50%", height = "400px"),
         
         ## Overall conclusion
@@ -9157,6 +8997,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         },
         br()) # withMathJax
     }) # renderUI
+    
     ### ------------ Boxplot --------------------------------------------
     output$oneSDBoxplot <- renderPlot({
       req(siValid())
@@ -9187,7 +9028,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                     input[["oneSDBoxplot-OutlierLabels"]])
       
     }, height = function() {GetPlotHeight(input[["oneSDBoxplot-Height"]],input[["oneSDBoxplot-HeightPx"]],ui = FALSE)
-    },width = function() {GetPlotWidth(input[["oneSDBoxplot-Width"]],input[["oneSDBoxplot-WidthPx"]],ui = FALSE)
+    }, width = function() {GetPlotWidth(input[["oneSDBoxplot-Width"]],input[["oneSDBoxplot-WidthPx"]],ui = FALSE)
     })
     
     ### ------------ Histogram --------------------------------------------
@@ -9211,7 +9052,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                       input[["oneSDHistogram-Density"]])
       
     }, height = function() {GetPlotHeight(input[["oneSDHistogram-Height"]],input[["oneSDHistogram-HeightPx"]],ui = FALSE)
-    },width = function() {GetPlotWidth(input[["oneSDHistogram-Width"]],input[["oneSDHistogram-WidthPx"]],ui = FALSE)
+    }, width = function() {GetPlotWidth(input[["oneSDHistogram-Width"]],input[["oneSDHistogram-WidthPx"]],ui = FALSE)
     })
     
     observeEvent(input[["oneSDHistogram-Density"]], siSyncHistogramYlab("oneSDHistogram"), ignoreInit = TRUE)
@@ -9270,7 +9111,6 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
     })
     
     #### ---------------- CI ----
-    
     output$onePropCI <- renderUI({
       req(siValid() && input$numTrials >= input$numSuccesses)
       
@@ -9411,14 +9251,14 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
             sprintf("Given:"),
             br(),
             sprintf("\\( n = %s \\)", onePropData["n"]),
-            br(),
+            br(), br(),
             sprintf("\\( x = %s \\)", onePropData["x"]),
-            br(),
+            br(), br(),
             sprintf("\\( \\hat{p} = \\dfrac{x}{n} = \\dfrac{%s}{%s} = %0.4f \\)",
                     onePropData["x"], onePropData["n"], onePropData["phat"]),
-            br(), br(), br(),
+            br(), br(), #br(),
             sprintf("For a \\( %s \\)%% Confidence Interval: ", ConfLvl()*100),
-            br(),
+            br(), br(),
             if (method != "Exact") {
               tagList(
                 sprintf("\\( z_{\\alpha/2} = z_{%s/2} = z_{%s} = %s \\)",
@@ -9426,7 +9266,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                 br()
               )
             },
-            br(), br(),
+            br(), #br(),
             
             switch(method, Wilson = wilsonBlock, Exact = exactBlock, waldBlock),
             
@@ -9465,143 +9305,89 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
     output$onePropHT <- renderUI({
       req(siValid() && input$numTrials >= input$numSuccesses)
       
-      onePropData <- OnePropZTest(input$numSuccesses, input$numTrials, input$hypProportion, OneMeanHypInfo()$alternative, SigLvl())
+      isExact     <- input$onePropHTMethod == "Exact"
+      alternative <- OnePopHypTestInfo()$alternative
+      testFun     <- if (isExact) OnePropBinomTest else OnePropZTest
+      res <- testFun(input$numSuccesses, input$numTrials, input$hypProportion,
+                     alternative, SigLvl())
       
-      if(input$altHypothesis == "2") { #two sided test
-        critZVal <- paste("\\pm", round(onePropData["Z Critical"], cvDigits))
-        nullHyp <- "p ="
-        altHyp <- "p \\neq"
-      } else {
-        critZVal <- paste(round(onePropData["Z Critical"], cvDigits))
-        
-        if(input$altHypothesis == "1"){
-          nullHyp <- "p \\geq"
-          altHyp <- "p \\lt"
-        } else {
-          nullHyp <- "p \\leq"
-          altHyp <- "p \\gt"
-        }
-      }
+      nullHyp <- switch(alternative, two.sided = "p =",     less = "p \\geq", greater = "p \\leq")
+      altHyp  <- switch(alternative, two.sided = "p \\neq", less = "p \\lt",  greater = "p \\gt")
       
-      if(onePropData["P-Value"] > SigLvl()) {
-        pvalSymbol <- "\\gt"
-        suffEvidence <- "isn't"
-        reject <- "do not reject"
-        region <- "non-rejection"
-      } else {
-        pvalSymbol <- "\\leq"
-        suffEvidence <- "is"
-        reject <- "reject"
-        region <- "rejection"
-      }
+      rejectH0     <- res[["P-Value"]] <= SigLvl()
+      pvalSymbol   <- if (rejectH0) "\\leq" else "\\gt"
+      reject       <- if (rejectH0) "reject" else "do not reject"
+      region       <- if (rejectH0) "rejection" else "non-rejection"
+      suffEvidence <- if (rejectH0) "is" else "isn't"
       
-      onePropHTHead <- tagList(
-        withMathJax(
-          sprintf("\\( H_{0}: %s %g\\)",
-                  nullHyp,
-                  input$hypProportion),
-          br(),
-          sprintf("\\( H_{a}: %s %g\\)",
-                  altHyp,
-                  input$hypProportion),
-          br(),
-          br(),
-          sprintf("\\( \\alpha = %g \\)",
-                  SigLvl()), br(),
-          #br(),
-          br(),
-          p(tags$b("Test Statistic:")),
-          sprintf("Given:"),
-          br(),
-          sprintf("\\( n = %s \\)",
-                  onePropData["n"]),
-          br(),
-          sprintf("\\( x = %s \\)",
-                  onePropData["x"]),
-          br(),
-          br(),
-          br(),
-          sprintf("\\(z = \\dfrac{\\hat{p} - p_{0}}{ \\sqrt{ \\dfrac{p_{0}(1 - p_{0})}{n} } }\\)"),
-          br(),
-          p("where"),
-          sprintf("\\( \\qquad \\hat{p} = \\dfrac{x}{n} = \\dfrac{%s}{%s} = %0.4f \\)",
-                  onePropData["x"],
-                  onePropData["n"],
-                  onePropData["phat"]),
-          br(),
-          br(),
-          br(),
-          sprintf("\\(z = \\dfrac{%0.4f - %0.4f}{ \\sqrt{ \\dfrac{%0.4f(1 - %0.4f)}{%1.0f} } }\\)",
-                  onePropData["phat"],
-                  input$hypProportion,
-                  input$hypProportion,
-                  input$hypProportion,
-                  input$numTrials),
-          sprintf("\\( = \\dfrac{%0.4f}{%0.4f} \\)",
-                  onePropData["phat"] - input$hypProportion,
-                  onePropData["Std Error"]),
-          br(),
-          br(),
-          sprintf("\\(\\phantom{z} = %0.4f\\)",
-                  onePropData["Test Statistic"]),
-          br(),
-          br(),
-          br()
-        )
+      # ---- Shared by both methods ----
+      shared <- tagList(
+        sprintf("\\( H_{0}: %s %s \\)", nullHyp, input$hypProportion), br(),
+        sprintf("\\( H_{a}: %s %s \\)", altHyp, input$hypProportion), br(), br(),
+        #p(tags$b("Significance Level:")),
+        sprintf("\\( \\alpha = %s \\)", SigLvl()), br(), br(),
+        #p(tags$b("Given:")),
+        sprintf("\\( n = %s \\)", res[["n"]]),
+        br(), br(), 
+        sprintf("\\( x = %s \\)", res[["x"]]),
+        br(), br(),
+        sprintf("\\( \\hat{p} = \\dfrac{x}{n} = \\dfrac{%s}{%s} = %0.4f \\)",
+                res[["x"]], res[["n"]], res[["phat"]]), br(), br()
       )
       
-      onePropPVal <- printHTPVal(onePropData["P-Value"],
-                                 "z",
-                                 OneMeanHypInfo()$alternative,
-                                 onePropData["Test Statistic"],
-                                 pvalSymbol,
-                                 reject)
-      # p(tags$b("Using P-Value Method:")),
-      # sprintf("\\( %s \\)",
-      #         pValue),
-      # br(),
-      # sprintf("Since \\( P\\) %s %0.2f, %s \\( H_{0}\\).",
-      #         pvalSymbol,
-      #         SigLvl(),
-      #         reject),
-      # br(),
-      # br(),
-      # br(),
-      
-      onePropHTTail <- tagList(
-        tagList(
+      if (isExact) {
+        pCalc <- switch(alternative,
+                        less      = sprintf("P(X \\leq %s)", res[["x"]]),
+                        greater   = sprintf("P(X \\geq %s)", res[["x"]]),
+                        two.sided = sprintf("\\sum_{k:\\, P(X = k) \\leq P(X = %s)} P(X = k)", res[["x"]])
+        )
+        pText <- if (res[["P-Value"]] < 0.0001) "P \\lt 0.0001" else res[["P-Value"]]
+        
+        specific <- tagList(
+          p(tags$b("Exact Binomial Test:")),
+          sprintf("Under \\( H_{0} \\), \\( X \\sim Binomial(%s, %s) \\)",
+                  res[["n"]], input$hypProportion), br(), br(),
+          p(tags$b("Using P-Value Method:")),
+          sprintf("\\( P = %s = %s \\)", pCalc, pText), br(), br(),
+          sprintf("Since \\( P %s %s \\), %s \\( H_{0} \\).",
+                  pvalSymbol, SigLvl(), reject), br(), br(),
+          p(tags$b("Conclusion:")),
+          sprintf("At \\( \\alpha = %s \\), we %s \\( H_{0} \\) and conclude that there %s enough statistical evidence to support that \\( %s %s \\).",
+                  SigLvl(), reject, suffEvidence, altHyp, input$hypProportion)
+        )
+      } else {
+        critZVal <- round(res[["Z Critical"]], cvDigits)
+        if (alternative == "two.sided") critZVal <- paste("\\pm", critZVal)
+        
+        specific <- tagList(
+          p(tags$b("Test Statistic:")),
+          sprintf("\\( z = \\dfrac{\\hat{p} - p_{0}}{\\sqrt{p_{0}(1 - p_{0})/n}} = \\dfrac{%0.4f - %s}{%0.4f} = %0.4f \\)",
+                  res[["phat"]], input$hypProportion,
+                  res[["Std Error"]], res[["Test Statistic"]]), br(), br(),
+          printHTPVal(res[["P-Value"]], "z", alternative,
+                      res[["Test Statistic"]], pvalSymbol, reject),
           p(tags$b("Using Critical Value Method:")),
           sprintf("Critical Value(s) \\( = %s z_{%s} = %s z_{%s} = %s \\)",
-                  OneMeanHypInfo()$critSign,
-                  OneMeanHypInfo()$critAlph,
-                  OneMeanHypInfo()$critSign,
-                  OneMeanHypInfo()$alphaVal,
-                  critZVal),
-          br(),
-          br(),
-          sprintf("Since the test statistic \\( (z)\\) falls within the %s region, %s \\( H_{0}\\).",
-                  region,
-                  reject),
-          br(),
-          br(),
-          plotOutput(session$ns('onePropHTPlot'), width = "75%", height = "300px"),
-          br()
+                  OnePopHypTestInfo()$critSign, OnePopHypTestInfo()$critAlph,
+                  OnePopHypTestInfo()$critSign, OnePopHypTestInfo()$alphaVal, critZVal),
+          br(), br(),
+          sprintf("Since the test statistic \\( (z) \\) falls within the %s region, %s \\( H_{0} \\).",
+                  region, reject), br(), br(),
+          plotOutput(session$ns("onePropHTPlot"), width = "75%", height = "300px"), br(),
+          printHTConclusion(region, reject, suffEvidence, altHyp, input$hypProportion)
         )
-      )
+      }
       
-      onePropHTConclusion <- printHTConclusion(region, reject, suffEvidence, altHyp, input$hypProportion)
-      
-      tagAppendChildren(onePropHTHead, onePropPVal, onePropHTTail, onePropHTConclusion)
-    })
+      withMathJax(shared, specific)
+    }) # output$onePropHT
     
     #### ---------------- HT Plot ----
     output$onePropHTPlot <- renderPlot({
-      
-      oneSampPropZTest <- OnePropZTest(input$numSuccesses, input$numTrials, input$hypProportion, OneMeanHypInfo()$alternative, SigLvl())
-      htPlotCritVal <- oneSampPropZTest["Z Critical"]
-      
-      htPlot <- hypZTestPlot(oneSampPropZTest["Test Statistic"], htPlotCritVal, OneMeanHypInfo()$alternative)
-      htPlot
+      req(siValid(), input$onePropHTMethod == "Wald")
+      res <- OnePropZTest(input$numSuccesses, input$numTrials, input$hypProportion,
+                          OnePopHypTestInfo()$alternative, SigLvl())
+      hypZTestPlot(res[["Test Statistic"]], res[["Z Critical"]],
+                   OnePopHypTestInfo()$alternative)
     })
     
     ### ------------- Ind Means Outputs ------------------------------------------
@@ -9664,10 +9450,10 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         plotYlab = input[["indMeansQQPlot-Ylab"]],
         gridlines = input[["indMeansQQPlot-Gridlines"]])
       
-      # pairs the graphs side by side
+      # pairs the graphs side-by-side
       plot_pair <- ggpubr::ggarrange(qq1, qq2, ncol = 2)
       
-      # title above the 2 graphs
+      # title above the two graphs
       ggpubr::annotate_figure(
         plot_pair,
         top = ggpubr::text_grob(
@@ -9719,9 +9505,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
             sprintf("\\( \\quad = (%g, %g)\\)",
                     cInt["LCL"],
                     cInt["UCL"]),
-            br(),
-            br(),
-            br(),
+            br(), br(), br(),
             p(tags$b("Interpretation:")),
             sprintf("We are %1.0f%% confident that the difference in population means \\( (\\mu_{1} - \\mu_{2}) \\) is between \\( %g \\) and \\( %g \\).",
                     ConfLvl()*100,
@@ -9798,8 +9582,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                 sprintf("\\( \\bar{x}_1 = %.4f \\)", data$xbar1),
                 br(),
                 sprintf("\\( \\sigma_1 = %.4f \\)", data$sd1),
-                br(),
-                br(),
+                br(), br(),
                 sprintf("\\( n_2 = %.0f \\)", data$n2),
                 br(),
                 sprintf("\\( \\bar{x}_2 = %.4f \\)", data$xbar2),
@@ -9811,8 +9594,8 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
             if (showTable) {
               list(
                 PrintIndMeansSummaryTable(data, showSD = FALSE),
-                br(),
-                br())
+                br(), br()
+                )
             },
             if(input$dataAvailability2 == 'Summarized Data' || input$dataAvailability2 == 'Enter Raw Data') {
               tagList(
@@ -9824,13 +9607,11 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                         alpha,
                         alpha/2,
                         zInt['Z Critical']),
-                br(),
-                br()
+                br(), br()
               )
             },
             sprintf("\\( \\displaystyle CI = (\\bar{x}_{1} - \\bar{x}_{2}) \\pm \\left( z_{\\alpha/2} \\sqrt{ \\dfrac{\\sigma_{1}^2}{n_{1}} + \\dfrac{\\sigma_{2}^2}{n_{2}} } \\right) \\)"),
-            br(),
-            br(),
+            br(), br(),
             sprintf("\\( \\displaystyle \\quad = (%.4f - %s) \\pm \\left( %g \\sqrt{ \\dfrac{%.4f^2}{%.0f} + \\dfrac{%.4f^2}{%.0f} } \\right) \\)",
                     data$xbar1,
                     if (data$xbar2 < 0) sprintf("(%.4f)", data$xbar2) else sprintf("%.4f", data$xbar2),
@@ -9839,14 +9620,12 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                     data$n1,
                     data$sd2,
                     data$n2),
-            br(),
-            br(),
+            br(), br(),
             sprintf("\\( \\displaystyle \\quad = %s \\pm \\left( %g \\cdot %g \\right) \\)",
                     zInt['Difference of means'],
                     zInt['Z Critical'],
                     zInt['Std Error']),
-            br(),
-            br(),
+            br(), br(),
             sprintf("\\( \\displaystyle \\quad = %s \\pm %g \\)",
                     zInt['Difference of means'],
                     zInt['ME'])
@@ -9882,8 +9661,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                 br())
             },
             sprintf("\\( \\displaystyle CI = (\\bar{x}_{1} - \\bar{x}_{2}) \\pm \\left( t_{\\alpha/2, \\, df} \\cdot s_{p} \\sqrt{ \\dfrac{1}{n_{1}} + \\dfrac{1}{n_{2}} } \\right) \\)"),
-            br(),
-            br(),
+            br(), br(),
             p("where"),
             sprintf("\\( \\qquad df = n_{1} + n_{2} - 2 = %g, \\)",
                     tInt['df']),
@@ -9902,10 +9680,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                     data$n1,
                     data$n2,
                     sp),
-            br(),
-            br(),
-            br(),
-            br(),
+            br(), br(), br(), br(),
             sprintf("\\( \\displaystyle CI = (%.4f - %s) \\pm \\left( %.4f \\cdot %.4f \\sqrt{ \\dfrac{1}{%.0f} + \\dfrac{1}{%.0f} } \\right) \\)",
                     data$xbar1,
                     if (data$xbar2 < 0) sprintf("(%.4f)", data$xbar2) else sprintf("%.4f", data$xbar2),
@@ -9913,14 +9688,12 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                     sp,
                     data$n1,
                     data$n2),
-            br(),
-            br(),
+            br(), br(),
             sprintf("\\( \\displaystyle \\quad = %g \\pm \\left( %g \\cdot %g \\right) \\)",
                     tInt['Difference of means'],
                     tInt['T Critical'],
                     tInt['Std Error']),
-            br(),
-            br(),
+            br(), br(),
             sprintf("\\( \\displaystyle \\quad = %g \\pm %g \\)",
                     tInt['Difference of means'],
                     tInt['ME'])
@@ -9938,8 +9711,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                 br())
             },
             sprintf("\\( \\displaystyle CI = (\\bar{x}_{1} - \\bar{x}_{2}) \\pm \\left( t_{\\alpha/2, \\, \\nu} \\cdot \\sqrt{ \\dfrac{s^2_{1}}{n_{1}} + \\dfrac{s^2_{2}}{n_{2}} } \\right) \\)"),
-            br(),
-            br(),
+            br(), br(),
             p("where"),
             sprintf("\\( \\displaystyle \\qquad \\nu = \\: \\dfrac{ \\left( \\dfrac{s^2_{1}}{n_{1}} + \\dfrac{s^2_{2}}{n_{2}} \\right)^2 }
                     { \\dfrac{ \\left( \\dfrac{s^2_{1}}{n_{1}} \\right)^2 }{n_{1} - 1} + \\dfrac{ \\left( \\dfrac{s^2_{2}}{n_{2}} \\right)^2 }{n_{2} - 1} } \\)"),
@@ -9971,10 +9743,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                     (1- ConfLvl()) / 2,
                     tInt['df'],
                     tInt['T Critical']),
-            br(),
-            br(),
-            br(),
-            br(),
+            br(), br(), br(), br(),
             sprintf("\\( CI = (%.4f - %s) \\pm \\left( %.4f \\cdot \\sqrt{ \\dfrac{%.4f^2}{%.0f} + \\dfrac{%.4f^2}{%.0f} } \\right) \\)",
                     data$xbar1,
                     if (data$xbar2 < 0) sprintf("(%.4f)", data$xbar2) else sprintf("%.4f", data$xbar2),
@@ -9983,14 +9752,12 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                     data$n1,
                     data$sd2,
                     data$n2),
-            br(),
-            br(),
+            br(), br(),
             sprintf("\\( \\displaystyle \\quad = %g \\pm \\left( %g \\cdot %g \\right) \\)",
                     tInt['Difference of means'],
                     tInt['T Critical'],
                     tInt['Std Error']),
-            br(),
-            br(),
+            br(), br(),
             sprintf("\\( \\displaystyle \\quad = %g \\pm %g \\)",
                     tInt['Difference of means'],
                     tInt['ME'])
@@ -10002,7 +9769,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
     #### ----------------- HT ----
     output$indMeansHT <- renderUI({
       
-      intrpInfo <- IndMeansHypInfo()
+      intrpInfo <- TwoPopHypTestInfo()
       muNaught <- input$indMeansMuNaught
       
       if (input$dataAvailability2 == 'Summarized Data') {
@@ -10074,18 +9841,15 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
               )
             },
             
-            br(),
-            br(),
+            br(), br(),
             sprintf("\\( \\alpha = %s \\)",
                     SigLvl()),
-            br(),
-            br(),
+            br(), br(),
             
             if (showTable) {
               list(
                 PrintIndMeansSummaryTable(data),
-                br(),
-                br())
+                br(), br())
             },
             
             p(tags$b("Test Statistic:")),
@@ -10105,9 +9869,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
               
               uiOutput(session$ns('sigmaUnknownHTFormula'))
             ),
-            br(),
-            br(),
-            br()
+            br(), br(), br()
           )
         )
       )
@@ -10158,8 +9920,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                   (data$sd2^2) / data$n2,
                   data$n2 - 1,
                   hTest['df']),
-            br(),
-            br()
+            br(), br()
           ),
           
           br(),
@@ -10167,8 +9928,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                   testStat,
                   region,
                   reject),
-          br(),
-          br()
+          br(), br()
         ),
         plotOutput(session$ns('indMeansHTPlot'), width = "75%", height = "300px"),
         br()
@@ -10203,8 +9963,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       tagList(
         withMathJax(
           sprintf("\\( z = \\dfrac{ (\\bar{x}_{1} - \\bar{x}_{2}) - (\\mu_{1} - \\mu_{2})_{0} }{ \\sqrt{ \\dfrac{\\sigma_{1}^2}{n_{1}} + \\dfrac{\\sigma_{2}^2}{n_{2}} } } \\)"),
-          br(),
-          br(),
+          br(), br(),
           sprintf("\\( \\phantom{z} = \\dfrac{ (%g - %s) -%s}{ \\sqrt{ \\dfrac{%g^2}{%.0f} + \\dfrac{%g^2}{%.0f} } } = \\dfrac{%g}{%g} = %g \\)",
                   data$xbar1,
                   if (data$xbar2 < 0) sprintf("(%g)", data$xbar2) else sprintf("%g", data$xbar2),
@@ -10260,8 +10019,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         tagList(
           withMathJax(
             sprintf("\\( t = \\dfrac{ (\\bar{x}_{1} - \\bar{x}_{2}) - (\\mu_{1} - \\mu_{2})_{0} }{ s_{p} \\sqrt{ \\dfrac{1}{n_{1}} + \\dfrac{1}{n_{2}} } } \\)"),
-            br(),
-            br(),
+            br(), br(),
             p("where"),
             sprintf("\\( \\displaystyle \\qquad s_{p} = \\sqrt{\\dfrac{(n_{1} - 1)s_{1}^2 + (n_{2} - 1)s_{2}^2}{n_{1} + n_{2} - 2}} \\)"),
             sprintf("\\( = \\sqrt{\\dfrac{(%g - 1)%s + (%g - 1)%s}{%g + %g - 2}} = %g \\)",
@@ -10272,10 +10030,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                     data$n1,
                     data$n2,
                     round(sp, 4)),
-            br(),
-            br(),
-            br(),
-            br(),
+            br(), br(), br(), br(),
             sprintf("\\( \\phantom{t} = \\dfrac{ (%s - %s) - %s }{ %g \\sqrt{ \\dfrac{1}{%.0f} + \\dfrac{1}{%.0f} } } \\)",
                     round(data$xbar1, 4),
                     if (data$xbar2 < 0) sprintf("(%s)", round(data$xbar2, 4)) else sprintf("%s", round(data$xbar2, 4)),
@@ -10294,8 +10049,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         tagList(
           withMathJax(
             sprintf("\\( t = \\dfrac{ (\\bar{x}_{1} - \\bar{x}_{2}) - (\\mu_{1} - \\mu_{2})_{0} }{ \\sqrt{ \\dfrac{s_{1}^2}{n_{1}} + \\dfrac{s_{2}^2}{n_{2}} } } \\)"),
-            br(),
-            br(),
+            br(), br(),
             sprintf("\\( \\phantom{t} = \\dfrac{ (%g - %s) - %s }{ \\sqrt{ \\dfrac{%.4f^2}{%.0f} + \\dfrac{%.4f^2}{%.0f} } } = \\dfrac{%s}{%s} = %.4f \\)",
                     data$xbar1,
                     if (data$xbar2 < 0) sprintf("(%.4f)", data$xbar2) else sprintf("%.4f", data$xbar2),
@@ -10323,7 +10077,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         data <- IndMeansTTest()
       }
       
-      intrpInfo <- IndMeansHypInfo()
+      intrpInfo <- TwoPopHypTestInfo()
       htPlotCritVal <- data[2]
       
       if(IndMeansSigmaKnown() == 'bothKnown') {
@@ -10335,7 +10089,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       
       indMeansPlot
     })
-    ### ------------ Wilcoxon Rank Sum Outputs -------------------------------------------
+    ### ------------ Wilcoxon Rank Sum Test Outputs -------------------------------------------
     
     output$downloadWilcoxonRankSumXlsx <- downloadHandler(
       filename = function() paste0("Wilcoxon_Rank_Sum_Calculations_", Sys.Date(), ".xlsx"),
@@ -10661,7 +10415,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           sprintf("\\( H_{a}:\\ %s\\)", altHyp),
           br(), br(),
           sprintf("\\( \\alpha = %s \\)", SigLvl()),
-          br(),br(),
+          br(), br(),
           sprintf("\\(n_{1} = %s\\)", n1),
           br(),
           sprintf("\\(n_{2} = %s\\)", n2),
@@ -10674,7 +10428,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           sprintf("\\(  W_{1} = %s \\)", observed_W),
           br(),
           sprintf("\\(  W_{2} = %s \\)", observed_W2),
-          br(),br(),
+          br(), br(),
           
           if (input$normaprowrsRankSum == "Exact") {
             tagList(
@@ -10710,7 +10464,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
               p(tags$b("Standard Deviation:")),
               sprintf("\\( \\sigma_W = \\sqrt{\\frac{n_{1}n_{2}(n + 1)}{12}} = \\sqrt{\\frac{%s \\times %s (%s + 1)}{12}} = %s \\)",
                       n1, n2, nAll, round(sigma_w, 4)),
-              br(),br(),
+              br(), br(),
               
               p(tags$b("Test Statistic:")),
               
@@ -10752,8 +10506,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                           round(observed_W, 4), round(mu_w, 4), round(sigma_w, 4), round(z_stat, 3))
                 }
               },
-              br(),
-              br()
+              br(), br()
             )}
           },
           
@@ -10830,8 +10583,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                   if(input$altHypothesis2 == "2") "\\pm" else if(input$altHypothesis2 == "1") "-" else "",
                   if(input$altHypothesis2 == "2") SigLvl()/2 else SigLvl(),
                   critVal),
-          br(),
-          br(),
+          br(), br(),
           sprintf("Since the test statistic \\( (z = %s)\\) falls within the %s region, %s \\( H_{0}\\).",
                   round(z_stat, 3),
                   region,
@@ -11133,33 +10885,28 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         withMathJax(),
         br(),
         sprintf("\\( \\displaystyle CI = \\bar{d} \\pm \\left( t_{\\alpha/2, \\, df} \\cdot \\dfrac{ s_{d} }{ \\sqrt{n} } \\right) \\)"),
-        br(),
-        br(),
+        br(), br(),
         p("where"),
         sprintf("\\( \\qquad \\alpha = 1 - %.2f = %.2f \\)",
                 ConfLvl(),
                 1 - ConfLvl()),
-        br(),
-        br(),
+        br(), br(),
         sprintf("\\( \\qquad df = n - 1 = %s - 1 = %s \\)",
                 tInt["Sample Size"],
                 tInt["Sample Size"] - 1),
-        br(),
-        br(),
+        br(), br(),
         sprintf("\\( \\qquad t_{\\alpha/2,df} = t_{%.2f/2,%s} = t_{%.3f,%s} = %.3f \\)",
                 1 - ConfLvl(),
                 tInt["Sample Size"] - 1,
                 (1 - ConfLvl()) / 2,
                 tInt["Sample Size"] - 1,
                 tInt["T Critical"]),
-        br(), 
-        br(),
+        br(), br(),
         sprintf("\\( \\qquad \\bar{d} = \\dfrac{ \\sum d }{ n } = \\dfrac{%s}{%s} = %s\\)",
                 dSum,
                 tInt["Sample Size"],
                 tInt["Sample Mean"]),
-        br(), 
-        br(),
+        br(), br(),
         sprintf("\\( \\qquad s_{d} = \\sqrt{ \\dfrac{\\sum d^{2} - \\dfrac{(\\sum d)^{2}}{n} }{n - 1} }
 = \\sqrt{ \\dfrac{%s - \\dfrac{(%s)^{2}}{%s} }{%s - 1} } = %s \\; , \\)",
         dSqrdSum,
@@ -11167,41 +10914,32 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         tInt["Sample Size"],
         tInt["Sample Size"],
         tInt["Sample SD"]),
-        br(),
-        br(),
-        br(),
+        br(), br(), br(),
         sprintf("\\( \\displaystyle CI = %g \\pm \\left( %g \\cdot \\dfrac{ %g }{ \\sqrt{ %g } } \\right) \\)",
                 tInt["Sample Mean"],
                 tInt["T Critical"],
                 tInt["Sample SD"],
                 tInt["Sample Size"]),
-        br(),
-        br(),
+        br(), br(),
         sprintf("\\( \\displaystyle \\phantom{CI} = %g \\pm ( %g \\cdot %g ) \\)",
                 tInt["Sample Mean"],
                 tInt["T Critical"],
                 tInt["Std Error"]),
-        br(),
-        br(),
+        br(), br(),
         sprintf("\\( \\displaystyle \\phantom{CI} = %g \\pm  %g  \\)",
                 tInt["Sample Mean"],
                 tInt["ME"]),
-        br(),
-        br(),
+        br(), br(),
         sprintf("\\( \\displaystyle \\phantom{CI} = (%g, \\, %g)  \\)",
                 tInt["LCL"],
                 tInt["UCL"]),
-        br(),
-        br(),
-        br(),
+        br(), br(), br(),
         p(tags$b("Interpretation:")),
         sprintf("We are \\( %1.0f \\)%% confident that the population mean difference \\( (\\mu_{d})\\) is between \\( %g \\) and \\( %g \\).",
                 ConfLvl()*100,
                 tInt["LCL"],
                 tInt["UCL"]),
-        br(),
-        br(),
-        br()
+        br(), br(), br()
       )
     })
     
@@ -11214,7 +10952,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       dSqrdSum  <- round(sum(GetDepMeansData()$d^2), 4)
       muNaught  <- round(input$depMeansMuNaught, 4)
       
-      intrpInfo <- IndMeansHypInfo()
+      intrpInfo <- TwoPopHypTestInfo()
       
       if(tTest["P-Value"] > SigLvl()) {
         pvalSymbol <- "\\gt"
@@ -11256,23 +10994,19 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           br(),
           sprintf("\\( H_{a}: %s %s\\)",
                   altHyp, muNaught),
-          br(),
-          br(),
+          br(), br(),
           sprintf("\\( \\alpha = %s \\)",
                   SigLvl()),
-          br(),
-          br(),
+          br(), br(),
           p(tags$b("Test Statistic:")),
           sprintf("\\( \\displaystyle t = \\dfrac{\\bar{d} - (\\mu_{d})_{0}}{ \\left( \\dfrac{ s_{d} }{ \\sqrt{n} } \\right) } \\qquad \\)"),
-          br(),
-          br(),
+          br(), br(),
 
           sprintf("\\( \\qquad \\bar{d} = \\dfrac{ \\sum d }{ n } = \\dfrac{%s}{%s} = %s\\)",
                   dSum,
                   tTest["Sample Size"],
                   tTest["Sample Mean"]),
-          br(), 
-          br(),
+          br(), br(),
           sprintf("\\( \\qquad s_{d} = \\sqrt{ \\dfrac{\\sum d^{2} - \\dfrac{(\\sum d)^{2}}{n} }{n - 1} } \\)"),
           sprintf("\\( = \\sqrt{ \\dfrac{%s - \\dfrac{(%s)^{2}}{%s} }{%s - 1} } = %s\\)",
                   dSqrdSum,
@@ -11280,9 +11014,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                   tTest["Sample Size"],
                   tTest["Sample Size"],
                   tTest['Sample SD']),
-          br(),
-          br(),
-          br(),
+          br(), br(), br(),
           sprintf("\\( t = \\dfrac{%g - %s}{ \\left( \\dfrac{ %g }{ \\sqrt{ %g } } \\right) } \\)",
                   tTest["Sample Mean"],
                   if (muNaught < 0) sprintf("(%g)", muNaught) else sprintf("%g", muNaught),
@@ -11292,16 +11024,13 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
   #               tTest["Sample Mean"] - muNaught, 
   #               tTest["Sample SD"],
   #               sqrt(tTest["Sample Size"])),
-  #       br(),
-  #       br(),
+  #       br(), br(),
           sprintf("\\( \\displaystyle \\phantom{t} = \\; \\dfrac{ %g }{ %g } \\)",
                   tTest["Sample Mean"] - muNaught,
                   tTest["Std Error"]),
           sprintf("\\( \\displaystyle \\; = \\; %g \\)",
                   tTest["Test Statistic"]),
-          br(),
-          br(),
-          br()
+          br(), br(), br()
         )
       )
       
@@ -11316,19 +11045,17 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         p(
           p(tags$b("Using Critical Value Method:")),
           sprintf("Critical Value(s) \\( = %s t_{%s, \\, df} = %s t_{%s, \\, %s} = %s \\)",
-                  IndMeansHypInfo()$critSign,
-                  IndMeansHypInfo()$critAlph,
-                  IndMeansHypInfo()$critSign,
-                  IndMeansHypInfo()$alphaVal,
+                  TwoPopHypTestInfo()$critSign,
+                  TwoPopHypTestInfo()$critAlph,
+                  TwoPopHypTestInfo()$critSign,
+                  TwoPopHypTestInfo()$alphaVal,
                   tTest["Sample Size"] - 1,
                   critVal),
-          br(),
-          br(),
+          br(), br(),
           p("where"),
           sprintf("\\( \\qquad df = n - 1 = %s \\)",
                   tTest["Sample Size"] - 1),
-          br(),
-          br(),
+          br(), br(),
           sprintf("Since the test statistic \\( (t)\\) falls within the %s region, %s \\( H_{0}\\).",
                   region,
                   reject),
@@ -11349,7 +11076,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       
       if(GetDepMeansData()$sd != 0) {
         tTest <- DepMeansTTest()
-        intrpInfo <- IndMeansHypInfo()
+        intrpInfo <- TwoPopHypTestInfo()
         
         htPlotCritVal <- tTest["T Critical"]
         
@@ -11451,7 +11178,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       } else {
         p_value <- pnorm(z_stat, lower.tail = FALSE)
       }
-      # Jacie: show for exact approximation
+      # Need to show for exact
       if (input$normaprowrs == "Exact") {
         signedRankHTHead <- tagList(
           p(
@@ -11461,7 +11188,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
             sprintf("\\( H_{a}:\\ %s\\)", altHyp),
             br(), br(),
             sprintf("\\( \\alpha = %s \\)", SigLvl()),
-            br(),br(),
+            br(), br(),
             sprintf("\\(n = %s\\) (number of non-zero differences)", n),
             br(),
             
@@ -11469,11 +11196,11 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
             sprintf("\\(  W^{+} = %s \\) (sum of positive ranks)", W_plus),
             br(),
             sprintf("\\(  W^{-} = %s \\) (sum of negative ranks)", W_minus),
-            br(),br()
+            br(), br()
           )
         )
       }
-      # Jacie: show for normal approximation for large samples
+      # Show for normal approximation for large samples
       else {
         signedRankHTHead <- tagList(
           p(
@@ -11483,7 +11210,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
             sprintf("\\( H_{a}:\\ %s\\)", altHyp),
             br(), br(),
             sprintf("\\( \\alpha = %s \\)", SigLvl()),
-            br(),br(),
+            br(), br(),
             sprintf("\\(n = %s\\) (number of non-zero differences)", n),
             br(),
             
@@ -11491,7 +11218,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
             sprintf("\\(  W^{+} = %s \\) (sum of positive ranks)", W_plus),
             br(),
             sprintf("\\(  W^{-} = %s \\) (sum of negative ranks)", W_minus),
-            br(),br(),
+            br(), br(),
             
             p(tags$b("Mean:")),
             sprintf("\\(  \\mu_{W^+} = \\frac{n(n + 1)}{4} = \\frac{%s(%s + 1)}{4} = %s \\)",
@@ -11501,7 +11228,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
             p(tags$b("Standard Deviation:")),
             sprintf("\\( \\sigma_{W^+} = \\sqrt{\\frac{n(n+1)(2n+1)}{24}} = \\sqrt{\\frac{%s (%s+1) (2 \\times %s +1)}{24}} = %s \\)",
                     n, n, n, round(sigma_w, 4)),
-            br(),br(),
+            br(), br(),
             
             p(tags$b("Test Statistic:")),
             sprintf("\\(  z = \\frac{W^{+} - \\mu_{W^+}}{\\sigma_{W^+}} = \\frac{%s - %s}{%s} = %s \\)",
@@ -11534,8 +11261,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                   if(input$altHypothesis2 == "2") "\\pm" else if(input$altHypothesis2 == "1") "-" else "",
                   if(input$altHypothesis2 == "2") SigLvl()/2 else SigLvl(),
                   critVal),
-          br(),
-          br(),
+          br(), br(),
           sprintf("Since the test statistic \\( (z = %s)\\) falls within the %s region, %s \\( H_{0}\\).",
                   round(z_stat, 3),
                   region,
@@ -11677,7 +11403,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       }
     )
     
-    ### ------------ Two Prop Outputs --------------------------------------------
+    ### ------------ Two Population Proportions Outputs --------------------------------------------
     
     #### ---------------- CI ----
     output$twoPropCI <- renderUI({
@@ -11701,12 +11427,10 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           br(),
           sprintf("\\( n_{2} = %s \\)",
                   input$numTrials2),
-          br(),
-          br(),
-          br(),
-          sprintf("For a \\( %s \\)%% Confidence Interval: ",
-                  ConfLvl()*100),
-          br(),
+          br(), br(),
+          #br(),
+          sprintf("For a \\( %s \\)%% Confidence Interval: ", ConfLvl()*100),
+          br(), br(),
           sprintf("\\( \\alpha = 1 - %s = %s \\)",
                   ConfLvl(),
                   1 - ConfLvl()),
@@ -11715,9 +11439,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                   1 - ConfLvl(),
                   (1 - ConfLvl()) / 2,
                   twoPropZInt["Z Critical"]),
-          br(),
-          br(),
-          br(),
+          br(), br(), br(),
           sprintf("\\( \\displaystyle CI = (\\hat{p}_{1} - \\hat{p}_{2}) \\pm \\left( z_{\\alpha/2} \\sqrt{\\dfrac{\\hat{p}_{1}(1-\\hat{p}_{1})}{n_{1}} + \\dfrac{\\hat{p}_{2}(1-\\hat{p}_{2})}{n_{2}}} \\right) \\)"),
           br(),
           p("where"),
@@ -11731,9 +11453,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                   input$numSuccesses2,
                   input$numTrials2,
                   twoPropZInt["Sample Proportion 2"]),
-          br(),
-          br(),
-          br(),
+          br(), br(), br(),
           sprintf("\\( \\displaystyle CI = (%0.4f - %0.4f) \\pm \\left( %s \\sqrt{\\dfrac{%0.4f(1-%0.4f)}{%1.0f} + \\dfrac{%0.4f(1-%0.4f)}{%1.0f}} \\right) \\)",
                   twoPropZInt["Sample Proportion 1"],
                   twoPropZInt["Sample Proportion 2"],
@@ -11744,8 +11464,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                   twoPropZInt["Sample Proportion 2"],
                   twoPropZInt["Sample Proportion 2"],
                   input$numTrials2),
-          br(),
-          br(),
+          br(), br(),
           sprintf("\\( \\phantom{CI} = %0.4f \\pm ( %s \\cdot %0.4f ) \\)",
                   twoPropZInt["Difference of proportions"],
                   twoPropZInt["Z Critical"],
@@ -11755,14 +11474,11 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           sprintf("\\( \\phantom{CI} = %0.4f \\pm %0.4f \\)",
                   twoPropZInt["Difference of proportions"],
                   twoPropZInt["Margin of Error"]),
-          br(),
-          br(),
+          br(), br(),
           sprintf("\\( \\phantom{CI} = (%0.4f, %0.4f)\\)",
                   twoPropZInt["LCL"],
                   twoPropZInt["UCL"]),
-          br(),
-          br(),
-          br(),
+          br(), br(), br(),
           p(tags$b("Interpretation:")),
           sprintf("We are %1.0f%% confident that the difference in population proportions \\( (p_{1} - p_{2}) \\) is between \\( %0.4f \\) and \\( %0.4f \\).",
                   ConfLvl()*100,
@@ -11777,7 +11493,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       req(siValid())
       
       diffNaught <- input$propDiffNaught
-      twoPropZTest <- TwoPropZTest(input$numSuccesses1, input$numTrials1, input$numSuccesses2, input$numTrials2, diffNaught, IndMeansHypInfo()$alternative, SigLvl())
+      twoPropZTest <- TwoPropZTest(input$numSuccesses1, input$numTrials1, input$numSuccesses2, input$numTrials2, diffNaught, TwoPopHypTestInfo()$alternative, SigLvl())
       twoPropZTest["Z Critical"] <- round(twoPropZTest["Z Critical"], cvDigits)
       
       if(input$altHypothesis2 == "2")
@@ -11825,12 +11541,10 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           br(),
           sprintf("\\( H_{a}: %s p_{2}\\)",
                   altHyp),
-          br(),
-          br(),
+          br(), br(),
           sprintf("\\( \\alpha = %g \\)",
                   SigLvl()),
-          br(),
-          br(),
+          br(), br(),
           p(tags$b("Test Statistic:")),
           sprintf("Given:"),
           br(),
@@ -11845,12 +11559,9 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           br(),
           sprintf("\\( n_{2} = %s \\)",
                   input$numTrials2),
-          br(),
-          br(),
-          br(),
+          br(), br(), br(),
           sprintf("\\(z = \\dfrac{ (\\hat{p}_{1} - \\hat{p}_{2}) - (p_{1} - p_{2})_{0} }{\\sqrt{\\hat{p}(1-\\hat{p})\\left(\\dfrac{1}{n_{1}} + \\dfrac{1}{n_{2}}\\right)}}\\)"),
-          br(),
-          br(),
+          br(), br(),
           p("where"),
           sprintf("\\( \\displaystyle \\qquad \\hat{p} = \\dfrac{x_{1} + x_{2}}{n_{1} + n_{2}} \\)"),
           sprintf("\\( = \\dfrac{%g + %g}{%g + %g} = %0.4f, \\)",
@@ -11871,9 +11582,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                   input$numSuccesses2,
                   input$numTrials2,
                   twoPropZTest["Sample Proportion 2"]),
-          br(),
-          br(),
-          br(),
+          br(), br(), br(),
           sprintf("\\( z = \\dfrac{ (%0.4f - %0.4f) - %s}{\\sqrt{%0.4f(1-%0.4f)\\left(\\dfrac{1}{%g} + \\dfrac{1}{%g}\\right)}}\\)",
                   twoPropZTest["Sample Proportion 1"],
                   twoPropZTest["Sample Proportion 2"],
@@ -11885,19 +11594,16 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           sprintf("\\( = \\dfrac{%0.4f}{%0.4f} \\)",
                   twoPropZTest["Sample Proportion 1"] - twoPropZTest["Sample Proportion 2"] - diffNaught,
                   twoPropZTest["Std Error"]),
-          br(),
-          br(),
+          br(), br(),
           sprintf("\\(\\phantom{z} = %0.4f\\)",
                   twoPropZTest["Test Statistic"]),
-          br(),
-          br(),
-          br()
+          br(), br(), br()
         )
       )
       
       twoPropHTPVal <- printHTPVal(twoPropZTest["P-Value"],
                                    "z",
-                                   IndMeansHypInfo()$alternative,
+                                   TwoPopHypTestInfo()$alternative,
                                    twoPropZTest["Test Statistic"],
                                    pvalSymbol,
                                    reject)
@@ -11906,19 +11612,17 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         tagList(
           p(tags$b("Using Critical Value Method:")),
           sprintf("Critical Value(s) \\( = %s z_{%s} = %s z_{%s} = %s \\)",
-                  IndMeansHypInfo()$critSign,
-                  IndMeansHypInfo()$critAlph,
-                  IndMeansHypInfo()$critSign,
-                  IndMeansHypInfo()$alphaVal,
+                  TwoPopHypTestInfo()$critSign,
+                  TwoPopHypTestInfo()$critAlph,
+                  TwoPopHypTestInfo()$critSign,
+                  TwoPopHypTestInfo()$alphaVal,
                   critZVal),
           
-          br(),
-          br(),
+          br(), br(),
           sprintf("Since the test statistic \\( (z)\\) falls within the %s region, %s \\( H_{0}\\).",
                   region,
                   reject),
-          br(),
-          br(),
+          br(), br(),
           plotOutput(session$ns('twoPropHTPlot')),
           br()
         )
@@ -11933,10 +11637,10 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
     output$twoPropHTPlot <- renderPlot({
       req(siValid())
       
-      twoPropZTest <- TwoPropZTest(input$numSuccesses1, input$numTrials1, input$numSuccesses2, input$numTrials2, input$propDiffNaught, IndMeansHypInfo()$alternative, SigLvl())
+      twoPropZTest <- TwoPropZTest(input$numSuccesses1, input$numTrials1, input$numSuccesses2, input$numTrials2, input$propDiffNaught, TwoPopHypTestInfo()$alternative, SigLvl())
       htPlotCritVal <- round(twoPropZTest["Z Critical"], cvDigits)
       
-      htPlot <- hypZTestPlot(twoPropZTest["Test Statistic"], htPlotCritVal, IndMeansHypInfo()$alternative)
+      htPlot <- hypZTestPlot(twoPropZTest["Test Statistic"], htPlotCritVal, TwoPopHypTestInfo()$alternative)
       htPlot
     }, height = 400, width = 850)
     
@@ -12005,7 +11709,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         )
     })
     
-    ### ------------ Two Pop Var Outputs ----------------------------------------------
+    ### ------------ Two Population Variances Outputs ----------------------------------------------
     
     #### ----------- Plots
     
@@ -12140,6 +11844,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           printFStat(data$sd1, data$sd2, CI$F_statistic),
           
           br(), br(),
+          
           # formula for CI
           sprintf("\\( \\displaystyle CI = \\left( F_{\\alpha/2,\\ df_2\\,,\\ df_1} \\cdot \\dfrac{s_1^2}{s_2^2},\\ F_{1 - \\alpha/2,\\ df_2\\,,\\ df_1} \\cdot \\dfrac{s_1^2}{s_2^2} \\right) \\)"),
           br(), br(),
@@ -12155,8 +11860,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           
           # interpretation
           HTML(sprintf("<strong>Interpretation:</strong>")),
-          br(),
-          br(),
+          br(), br(),
           sprintf("We are \\(%.0f\\%%\\) confident that the ratio of the population variances is between \\(%.4f\\) and \\(%.4f\\).", 
                     conf_percent, CI$CI_lower, CI$CI_upper)
         ))
@@ -12194,6 +11898,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
             sprintf("From the Data")
           },
           br(),
+          
           # print givens
           printTwoPopVarGivens(data, is_variance),
           
@@ -12234,14 +11939,14 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           },
           br(), br(),
           
-          # print degrees freedom for crit val method
+          # print degrees freedom for the critical value method
           p(sprintf("where")),
           div(style = "margin-left: 20px;",
               printDegreesFreedom(df1, df2)),
           
           sprintf("Since the test statistic \\((F)\\) falls within the %s region, %s \\( H_0 \\).",
                   text$region, text$rejectWord),
-          br(), br(), br(),
+          br(), br(), #br(),
           
           # conclusion
           p(strong("Conclusion:")),
@@ -12276,7 +11981,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       )
     })
     
-    ### ------------ ANOVA Outputs -----------------------------------------------
+    ### ------------ One-way ANOVA Outputs -----------------------------------------------
     output$anovaOutput <- renderUI({
       req(siValid())
       
@@ -12449,7 +12154,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         withMathJax(),
         titlePanel("Pairwise Comparisons"),
         hr(),
-        br(),
+        #br(),
         sprintf("The total number of independent pairwise comparisons is"),
         sprintf("\\( m = k(k-1)/2 \\), where \\(k\\) is the number of levels of the factor variable."),
         br(),
@@ -12457,8 +12162,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                 anovaOneWayResults()$numFactors,
                 anovaOneWayResults()$numFactors,
                 numComparisons),
-        br(),
-        br(),
+        br(), br(),
         p(tags$b("Bonferroni adjusted p-values using t tests with pooled SD")),
         DTOutput(session$ns("anovaBonfTable")),
         br(),
@@ -12472,7 +12176,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       )
     })
     
-    #### ---------------- Bonf Table ----
+    #### ---------------- Bonferroni Table ----
     output$anovaBonfTable <- renderDT({
       data <- anovaOneWayResults()$data
       
@@ -12573,7 +12277,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
     
     observeEvent(input[["anovaHistogram-Density"]], siSyncHistogramYlab("anovaHistogram"), ignoreInit = TRUE)
     
-    #### ---------------- QQ Plot of Residuals ----
+    #### ---------------- Q-Q Plot of Residuals ----
     output$anovaQQplot <- renderPlot({
       req(siValid())
       data <- anovaOneWayResults()$residuals
@@ -12767,9 +12471,9 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         dplyr::rename_with(~gsub("Rank (.*)", "\\1 Rank", .))
     }
 
-    ### ------------ Kruskal-Wallis Outputs ------------------------------------------
+    ### ------------ Kruskal-Wallis Test Outputs ------------------------------------------
    
-     #### ---------------- Kruskal-Wallis Factor Table ----
+     #### ---------------- Kruskal-Wallis Test Factor Table ----
     output$kwFactorTable <- renderDT({
       req(siValid())
       req(kwResults()$is_valid)
@@ -12864,7 +12568,11 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       )
     })
     
-    ### ------------ Chi-Square Outputs ------------------------------------------
+    ## @Jacie debug_kw_state refers to nonexistent input$kwUserData.
+    ## I recommend removing the diagnostic output or update it to use the actual shared upload input.
+    
+    
+    ### ------------ Chi-Square Test Outputs ------------------------------------------
     ## The chi-square and Fisher tables are sent again on every Calculate
     ## (input$goInference). A table that changes in the same update that hides
     ## the result area (e.g. a new Dimension) reaches the browser while hidden;
