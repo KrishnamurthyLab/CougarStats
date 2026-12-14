@@ -1,22 +1,42 @@
-#' Z-test with one proportion.
-#'
-#' TODO: futher description.
-#'
-#' TODO: details.
-#' @param x TODO: document.
-#' @param n TODO: document.
-#' @param p0 TODO: document.
-#' @param alternative One of "two.sided", "less", or "greater".
-#' @param s_level The significance level.
-OnePropZTest <- function(x, n, p0, alternative = c("two.sided", "less", "greater"),  s_level = 0.05) {
-  if (!(is.null(alternative) || missing(alternative))) alternative <- match.arg(alternative) else stop("Argument 'alternative' is missing or NULL!")
+OnePropZTest <- function(x, n, p0,
+                         alternative = c("two.sided", "less", "greater"), 
+                         s_level = 0.05) {
+  
+  alternative <- match.arg(alternative)
 
+  # Input validation
+  if (length(x) != 1 || is.na(x) || !is.finite(x) ||
+      x < 0 || x != floor(x)) {
+    stop("'x' must be a non-negative integer.")
+  }
+  
+  if (length(n) != 1 || is.na(n) || !is.finite(n) ||
+      n < 1 || n != floor(n)) {
+    stop("'n' must be a positive integer.")
+  }
+  
+  if (x > n) {
+    stop("'x' cannot exceed 'n'.")
+  }
+  
+  if (length(p0) != 1 || is.na(p0) || !is.finite(p0) ||
+      p0 < 0 || p0 > 1) {
+    stop("'p0' must be between 0 and 1.")
+  }
+  
+  if (length(s_level) != 1 || is.na(s_level) ||
+      !is.finite(s_level) || s_level <= 0 || s_level >= 1) {
+    stop("'s_level' must be between 0 and 1.")
+  }
+  
+  # Sample proportion
   phat <- x / n
 
   se <- sqrt((p0 * (1 - p0)) / n)
 
   zstat <- (phat - p0) / se
 
+  # Calculate p-value
   if (alternative == "two.sided") {
     p_value <- 2 * pnorm(abs(zstat), lower.tail = FALSE)
     z.crit <- qnorm((1 - s_level) + s_level / 2)
@@ -28,13 +48,13 @@ OnePropZTest <- function(x, n, p0, alternative = c("two.sided", "less", "greater
     z.crit <- qnorm(1 - s_level)
   }
 
-  dat <- sapply(c(x, n, phat, z.crit, se, zstat, p_value), function(x) {
-    if (is.null(x) || is.na(x) || is.nan(x)) {
+  dat <- sapply(c(x, n, phat, z.crit, se, zstat, p_value), function(v) {
+    if (is.null(v) || is.na(v) || is.nan(v)) {
       return(NA)
-    } else if (x < 0.0001 && x > 0) {
-      return(signif(x, 1))
+    } else if (v < 0.0001 && v > 0) {
+      return(signif(v, 1))
     } else {
-      return(round(x, 4))
+      return(round(v, 4))
     }
   })
 
@@ -42,3 +62,11 @@ OnePropZTest <- function(x, n, p0, alternative = c("two.sided", "less", "greater
 
   return(dat)
 }
+
+# Example usage:
+# 
+# OnePropZTest(1087, 1430, 0.73, alternative = "two.sided",  s_level = 0.05)
+# 
+# OnePropZTest(348, 1268, 0.30, alternative = "less",  s_level = 0.01)
+# 
+# OnePropZTest(615, 1430, 0.42, alternative = "greater",  s_level = 0.10)
