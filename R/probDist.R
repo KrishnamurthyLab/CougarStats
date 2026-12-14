@@ -175,7 +175,7 @@ probDistUI <- function(id) {
                                   "greaterThan", 
                                   "lessThan", 
                                   "between"),
-              choiceNames  = list("\\(P(X = x \\))",
+              choiceNames  = list("\\(P(X = x)\\)",
                                   "\\(P(X \\leq x)\\)",
                                   "\\(P(X \\ge x)\\)", 
                                   "\\(P(X \\gt x)\\)", 
@@ -251,7 +251,7 @@ probDistUI <- function(id) {
                                   "greaterThan", 
                                   "lessThan", 
                                   "between"),
-              choiceNames  = list("\\(P(X = x \\))",
+              choiceNames  = list("\\(P(X = x)\\)",
                                   "\\(P(X \\leq x)\\)",
                                   "\\(P(X \\ge x)\\)", 
                                   "\\(P(X \\gt x)\\)", 
@@ -340,7 +340,7 @@ probDistUI <- function(id) {
                                   "greaterThan",
                                   "lessThan",
                                   "between"),
-              choiceNames  = list("\\(P(X = x \\))",
+              choiceNames  = list("\\(P(X = x)\\)",
                                   "\\(P(X \\leq x)\\)",
                                   "\\(P(X \\ge x)\\)",
                                   "\\(P(X \\gt x)\\)",
@@ -401,12 +401,12 @@ probDistUI <- function(id) {
               inputId = ns("successNegBin"),
               label   = strong("Required Number of Successes (\\( r\\))"),
               value   = 3,
-              min     = 0,
+              min     = 1,
               step    = 1),
             
             numericInput(
               inputId = ns("successProbNegBin"),
-              label   = strong("Probability of Successes (\\( p\\))"),
+              label   = strong("Probability of Success (\\( p\\))"),
               value   = 0.14,
               min     = 0,
               max     = 1,
@@ -419,7 +419,7 @@ probDistUI <- function(id) {
               label        = NULL,
               choiceValues = list("exact"),
                                  # "between"),
-              choiceNames  = list("\\(P(X = x \\))"),
+              choiceNames  = list("\\(P(X = x)\\)"),
                                 #  "\\(P(x_1 \\leq X \\leq x_2)\\)"),
               inline       = FALSE),
             
@@ -3384,7 +3384,7 @@ probDistServer <- function(id) {
           codeValue(input$sampSizeHypGeo),
           ")",
           
-          "\n\n<span style='color:#888;'># Method 2 (sum of exact probabilities):</span><br>",
+          "\n\n<span style='color:#888;'># Method 2 (sum of exact probabilities):</span>\n",
           "sum(dhyper(",
           codeValue(paste0(input$x1HypGeo, ":", input$x2HypGeo)),
           ", m = ",
@@ -3715,9 +3715,9 @@ probDistServer <- function(id) {
           normForm <- paste("= P(Z \\leq", probValue, ")")
         }
         else if(input$calcNormal == "upperTail"){
-          normProb <- paste("P(X \\gt ", norm_x,")")
-          normProbTransform <- paste("P \\left( \\dfrac{X - \\mu}{\\sigma} \\gt \\dfrac{", norm_x, " - ", norm_mu_str, "}{", norm_sigma, "} \\right)")
-          normForm <- paste("= P(Z \\gt", probValue, ")")
+          normProb <- paste("P(X \\geq ", norm_x,")")
+          normProbTransform <- paste("P \\left( \\dfrac{X - \\mu}{\\sigma} \\geq \\dfrac{", norm_x, " - ", norm_mu_str, "}{", norm_sigma, "} \\right)")
+          normForm <- paste("= P(Z \\geq", probValue, ")")
         }
       }
       else if(input$calcNormal == 'between')
@@ -3853,9 +3853,9 @@ probDistServer <- function(id) {
           normProbTransform <- paste("P \\left( \\dfrac{\\bar{X} - \\mu}{ \\left( \\dfrac{\\sigma}{\\sqrt{n}} \\right) } \\leq \\dfrac{", input$sampDistrxValue, " - ", norm_mu_str, "}{ \\left( \\dfrac{", input$popSD, "}{\\sqrt{", input$sampDistrSize, "}} \\right) } \\right)")
           normForm <- paste("= P(Z \\leq", probValue, ")")
         } else if(input$calcNormSampDistr == "upperTail"){
-          normProb <- paste("P(\\bar{X} \\gt ", input$sampDistrxValue,")")
-          normProbTransform <- paste("P \\left( \\dfrac{\\bar{X} - \\mu}{ \\left( \\dfrac{\\sigma}{\\sqrt{n}} \\right) } \\gt \\dfrac{", input$sampDistrxValue, " - ", norm_mu_str, "}{ \\left( \\dfrac{", input$popSD, "}{\\sqrt{", input$sampDistrSize, "}} \\right) } \\right)")
-          normForm <- paste("= P(Z \\gt", probValue, ")")
+          normProb <- paste("P(\\bar{X} \\geq ", input$sampDistrxValue,")")
+          normProbTransform <- paste("P \\left( \\dfrac{\\bar{X} - \\mu}{ \\left( \\dfrac{\\sigma}{\\sqrt{n}} \\right) } \\geq \\dfrac{", input$sampDistrxValue, " - ", norm_mu_str, "}{ \\left( \\dfrac{", input$popSD, "}{\\sqrt{", input$sampDistrSize, "}} \\right) } \\right)")
+          normForm <- paste("= P(Z \\geq", probValue, ")")
         }
       } else if(input$calcNormSampDistr == 'between') {
         norm_x1 <- input$sampDistrx1Value
@@ -3863,7 +3863,7 @@ probDistServer <- function(id) {
         sampSE <- input$popSD / sqrt(input$sampDistrSize)
         
         validate(
-          need((norm_x1 != norm_x2) && (norm_x1 <= norm_x2), "Normally Distributed Variable (x1) must be less than or equal to Normally Distributed Variable (x2)"),
+          need((norm_x1 != norm_x2) && (norm_x1 < norm_x2), "Normally Distributed Variable (x1) must be less than Normally Distributed Variable (x2)"),
           errorClass = "myClass")
         
         normProb <- paste("P(", norm_x1, " ",  " \\leq \\bar{X} \\leq"," ", norm_x2,")")
