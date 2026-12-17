@@ -77,7 +77,7 @@ statInfrUI <- function(id) {
                                 "Inference for Categorical Data (e.g. \\( \\chi^2 \\) test)"),
             selected     = "1"),
 
-          ### ------------ 1 Sample ----------------------------------------------------
+          ### ------------ Inference about One Sample ----------------------------------------------------
           conditionalPanel(
             ns = ns,
             condition = "input.siMethod == '1'",
@@ -94,7 +94,7 @@ statInfrUI <- function(id) {
               selected     = "Population Mean",
               inline       = FALSE),
             
-            #### ---------------- Population Mean ---------------------------------------------------
+            #### ---------------- One Population Mean ---------------------------------------------------
             conditionalPanel(
               ns = ns,
               condition = "input.popuParameter == 'Population Mean'",
@@ -111,7 +111,7 @@ statInfrUI <- function(id) {
                 selected     = "Summarized Data",
                 inline       = TRUE),
               
-              ##### -------------------- Summarized Data -----------------------------------
+              ##### -------------------- One Population Mean: Summarized Data -----------------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.dataAvailability == 'Summarized Data'",
@@ -139,7 +139,7 @@ statInfrUI <- function(id) {
                   selected     = "Known",
                   inline       = TRUE),
                 
-                ###### ------------------------ Sigma Known ----------------------------------
+                ###### ------------------------ One Population Mean: Sigma Known ----------------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.sigmaKnown == 'Known'",
@@ -152,7 +152,7 @@ statInfrUI <- function(id) {
                     step    = 0.00001)
                 ), # Sigma Known
                 
-                ###### ------------------------ Sigma Unknown --------------------------------
+                ###### ------------------------ One Population Mean: Sigma Unknown --------------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.sigmaKnown == 'Unknown'",
@@ -166,7 +166,7 @@ statInfrUI <- function(id) {
                 ) # Sigma Unknown
               ), # One Sample Summarized Data
               
-              ##### -------------------- Raw Data ------------------------------------------
+              ##### -------------------- One Population Mean: Enter Raw Data ------------------------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.dataAvailability == 'Enter Raw Data'",
@@ -188,7 +188,7 @@ statInfrUI <- function(id) {
                   selected     = "rawUnknown",
                   inline       = TRUE),
                 
-                ###### ------------------------ Sigma Known ----------------------------------
+                ###### ------------------------ One Population Mean: Sigma Known ----------------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.sigmaKnownRaw == 'rawKnown'",
@@ -201,14 +201,14 @@ statInfrUI <- function(id) {
                     step    = 0.00001)
                 ), # Sigma Known
                 
-                ###### ------------------------ Sigma Unknown --------------------------------
+                ###### ------------------------ One Population Mean: Sigma Unknown --------------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.sigmaKnownRaw == 'rawUnknown'"
                 ) # Sigma Unknown
               ), # One Sample Raw Data
               
-              ##### -------------------- Uploaded Data -------------------------------------
+              ##### -------------------- One Population Mean: Uploaded Data -------------------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.dataAvailability == 'Upload Data'",
@@ -256,7 +256,7 @@ statInfrUI <- function(id) {
                   selected     = "Unknown",
                   inline       = TRUE),
                 
-                ###### ------------------------ Sigma Known ----------------------------------
+                ###### ------------------------ One Population Mean: Sigma Known ----------------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.sigmaKnownUpload == 'Known'",
@@ -304,7 +304,7 @@ statInfrUI <- function(id) {
                 selected     = "Summarized Data",
                 inline       = TRUE),
 
-              ##### -------------------- Summarized Data -----------------------------------
+              ##### -------------------- One Population Standard Deviation: Summarized Data -----------------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.sdDataAvailability == 'Summarized Data'",
@@ -325,7 +325,7 @@ statInfrUI <- function(id) {
                   step    = 0.00001)
               ), # Summarized Data
 
-              ##### -------------------- Enter Raw Data -----------------------------------
+              ##### -------------------- One Population Standard Deviation: Enter Raw Data -----------------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.sdDataAvailability == 'Enter Raw Data'",
@@ -338,7 +338,7 @@ statInfrUI <- function(id) {
                   rows        = 6)
               ), # Enter Raw Data
 
-              ##### -------------------- Upload Data -----------------------------------
+              ##### -------------------- One Population Standard Deviation: Upload Data -----------------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.sdDataAvailability == 'Upload Data'",
@@ -540,7 +540,7 @@ statInfrUI <- function(id) {
             )
           ), # "input.siMethod == '1'"
           
-          ### ------------ Two Samples ---------------------------------------------------
+          ### ------------ Inference about Two Samples ---------------------------------------------------
           conditionalPanel(
             ns = ns,
             condition = "input.siMethod == '2'",
@@ -552,18 +552,20 @@ statInfrUI <- function(id) {
                                   "Wilcoxon rank sum test",
                                   "Dependent Population Means",
                                   "Wilcoxon Signed Rank Test",
+                                  "Sign Test",
                                   "Population Proportions",
                                   "Two Population Variances"),
               choiceNames  = list("Two Independent Populations (\\( \\mu_{1} - \\mu_{2} \\))",
-                                  "Wilcoxon Rank Sum Test (or the Mann-Whitney U Test)",
+                                  "Wilcoxon Rank Sum Test (or the Mann-Whitney \\( U\\) Test)",
                                   "Dependent (Paired) Populations (\\( \\mu_{d} \\))",
                                   "Wilcoxon Signed Rank Test (Paired)",
+                                  "Sign Test for Paired Data",
                                   "Two Population Proportions (\\( p_{1} - p_{2}\\))",
                                   "Two Population Variances (\\( \\sigma_{1}^2/\\sigma_{2}^2 \\))"),
               selected     = "Independent Population Means",
               inline       = FALSE),
             
-            #### ---------------- Independent Population Means ------------------------------------------
+            #### ---------------- Two Independent Population Means ------------------------------------------
             conditionalPanel(
               ns = ns,
               condition = "input.popuParameters == 'Independent Population Means'",
@@ -580,7 +582,7 @@ statInfrUI <- function(id) {
                 selected     = "Summarized Data",
                 inline       = TRUE),
               
-              ##### -------------------- Summarized Data -----------------------------------
+              ##### -------------------- Two Independent Population Means: Summarized Data -----------------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.dataAvailability2 == 'Summarized Data'",
@@ -621,7 +623,7 @@ statInfrUI <- function(id) {
                   selected     = "bothKnown",
                   inline       = TRUE),
                 
-                ###### ------------------------ Both Population Standard Deviations are Known -----------------------------
+                ###### ------------------------ Two Independent Population Means: Both Population Standard Deviations are Known -----------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.bothsigmaKnown == 'bothKnown'",
@@ -641,7 +643,7 @@ statInfrUI <- function(id) {
                     step    = 0.00001)
                 ), # Both Population Standard Deviations are Known
                 
-                ###### -------------------- Both Population Standard Deviations are Unknown -------------------------------
+                ###### -------------------- Two Independent Population Means: Both Population Standard Deviations are Unknown -------------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.bothsigmaKnown == 'bothUnknown'",
@@ -672,7 +674,7 @@ statInfrUI <- function(id) {
                 ) # Both Population Standard Deviations are Unknown
               ), # Summarized Data
               
-              ##### -------------------- Raw Data ------------------------------------------
+              ##### -------------------- Two Independent Population Means: Enter Raw Data ------------------------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.dataAvailability2 == 'Enter Raw Data'",
@@ -701,7 +703,7 @@ statInfrUI <- function(id) {
                   selected     = "bothUnknown",
                   inline       = TRUE),
                 
-                ###### ------------------------ Both Population Standard Deviations are Unknown ---------------------------
+                ###### ------------------------ Two Independent Population Means: Both Population Standard Deviations are Unknown ---------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.bothsigmaKnownRaw == 'bothUnknown'",
@@ -717,7 +719,7 @@ statInfrUI <- function(id) {
                     inline       = TRUE)
                 ), # Both Population Standard Deviations are Unknown
                 
-                ###### ------------------------ Both Population Standard Deviations are Known -----------------------------
+                ###### ------------------------ Two Independent Population Means: Both Population Standard Deviations are Known -----------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.bothsigmaKnownRaw == 'bothKnown'",
@@ -738,7 +740,7 @@ statInfrUI <- function(id) {
                 ) # Both Population Standard Deviations are Known
               ), # Raw Data
               
-              ##### -------------------- Uploaded Data -------------------------------------
+              ##### -------------------- Two Independent Population Means: Uploaded Data -------------------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.dataAvailability2 == 'Upload Data'",
@@ -793,7 +795,7 @@ statInfrUI <- function(id) {
                   selected     = "bothUnknown",
                   inline       = TRUE),
                 
-                ###### ------------------------ Both Population Standard Deviations are Unknown ---------------------------
+                ###### ------------------------ Two Independent Population Means: Both Population Standard Deviations are Unknown ---------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.bothsigmaKnownUpload == 'bothUnknown'",
@@ -809,7 +811,7 @@ statInfrUI <- function(id) {
                     inline       = TRUE)
                 ), # Both Population Standard Deviations are Unknown
                 
-                ###### ------------------------ Both Population Standard Deviations are Known ---------------------------
+                ###### ------------------------ Two Independent Population Means: Both Population Standard Deviations are Known ---------------------------
                 conditionalPanel(
                   ns = ns,
                   condition = "input.bothsigmaKnownUpload == 'bothKnown'",
@@ -846,7 +848,7 @@ statInfrUI <- function(id) {
                 selected     = "Enter Raw Data",
                 inline       = TRUE),
               
-              ##### -------------------- Raw Data ------------------------------------------
+              ##### -------------------- Wilcoxon Rank Sum Test: Enter Raw Data ------------------------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.wilcoxonRankSumTestData == 'Enter Raw Data'",
@@ -866,7 +868,7 @@ statInfrUI <- function(id) {
                   rows        = 3)
               ), # Wilcoxon Rank Sum Raw Data
               
-              ##### -------------------- Uploaded Data -------------------------------------
+              ##### -------------------- Wilcoxon Rank Sum Test: Uploaded Data -------------------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.wilcoxonRankSumTestData == 'Upload Data'",
@@ -910,10 +912,10 @@ statInfrUI <- function(id) {
                   choices = c(""),
                   options = list(placeholder = 'Select a column',
                                  onInitialize = I('function() { this.setValue(""); }')))
-              ) # Upload Data
+              ) # Wilcoxon Rank Sum Upload Data
             ), # Wilcoxon Rank Sum Test
             
-            #### ---------------- Dependent Population Means (Paired) ------------------------------------------
+            #### ---------------- Dependent (Paired) Population Means ------------------------------------------
             conditionalPanel(
               ns = ns,
               condition = "input.popuParameters == 'Dependent Population Means'",
@@ -928,7 +930,7 @@ statInfrUI <- function(id) {
                 selected     = "Enter Raw Data",
                 inline       = TRUE),
               
-              ##### -------------------- Raw Data ------------------------------------------
+              ##### -------------------- Dependent (Paired) Population Means: Enter Raw Data ------------------------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.dataTypeDependent == 'Enter Raw Data'",
@@ -948,7 +950,7 @@ statInfrUI <- function(id) {
                   rows        = 3)
               ), # Raw Data
               
-              ##### -------------------- Uploaded Data -------------------------------------
+              ##### -------------------- Dependent (Paired) Population Means: Uploaded Data -------------------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.dataTypeDependent == 'Upload Data'",
@@ -995,10 +997,10 @@ statInfrUI <- function(id) {
               ) # Upload Data
             ), # Two Dependent Samples
             
-            #### ---------------- Wilcoxon Signed Rank Test (Paired) ------------------------------------------
+            #### ---------------- Wilcoxon Signed Rank Test (Paired) and Sign Test for Paired Data ------------------------------------------
             conditionalPanel(
               ns = ns,
-              condition = "input.popuParameters == 'Wilcoxon Signed Rank Test'",
+              condition = "input.popuParameters == 'Wilcoxon Signed Rank Test' || input.popuParameters == 'Sign Test'",
               
               radioButtons(
                 inputId      = ns("signedRankTest"),
@@ -1010,7 +1012,7 @@ statInfrUI <- function(id) {
                 selected     = "Enter Raw Data",
                 inline       = TRUE),
               
-              ##### -------------------- Raw Data ------------------------------------------
+              ##### -------------------- Wilcoxon Signed Rank Test (Paired) and Sign Test for Paired Data: Enter Raw Data ------------------------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.signedRankTest == 'Enter Raw Data'",
@@ -1028,9 +1030,9 @@ statInfrUI <- function(id) {
                   value       = "488, 478, 480, 426, 440, 410, 458, 460",
                   placeholder = "Enter values separated by a comma, space, or tab with decimals as points",
                   rows        = 3)
-              ), # Wilcoxon Signed Rank Raw Data
+              ), # Wilcoxon Signed Rank and Sign Test for Paired Data Raw Data
               
-              ##### -------------------- Uploaded Data -------------------------------------
+              ##### -------------------- Wilcoxon Signed Rank Test (Paired) and Sign Test for Paired Data: Uploaded Data -------------------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.signedRankTest == 'Upload Data'",
@@ -1074,8 +1076,8 @@ statInfrUI <- function(id) {
                   choices = c(""),
                   options = list(placeholder = 'Select a column',
                                  onInitialize = I('function() { this.setValue(""); }')))
-              ) # Upload Data
-            ), # Wilcoxon Signed Rank Test
+              ) # Wilcoxon Signed Rank Upload Data
+            ), # Wilcoxon Signed Rank Test and Sign Test for Paired Data
             
             #### ---------------- Two Population Proportions --------------------------------------
             conditionalPanel(
@@ -1130,7 +1132,7 @@ statInfrUI <- function(id) {
                 selected     = "Summarized Data",
                 inline       = TRUE),
 
-              ### ------------ Summarized Data ------------------------------------
+              ### ------------ Two Population Variances: Summarized Data ------------------------------------
               
               conditionalPanel(
                 ns = ns,
@@ -1191,7 +1193,7 @@ statInfrUI <- function(id) {
                       )
                     )
                   )
-                ), # Two Standard Deviations are available
+                ), # Both Sample Standard Deviations are available
                 
                 conditionalPanel(
                   ns = ns,
@@ -1215,10 +1217,10 @@ statInfrUI <- function(id) {
                         step    = 0.01)
                       )
                     )
-                  ) # Two Sample Variances are available
+                  ) # Both Sample Variances are available
                 ), # Summarized Data
               
-              ### ------------- Raw Data ---------------------------------------------------------
+              ### ------------- Two Population Variances: Enter Raw Data ---------------------------------------------------------
               
               conditionalPanel(
                 ns = ns,
@@ -1354,6 +1356,16 @@ statInfrUI <- function(id) {
               
               conditionalPanel(
                 ns = ns,
+                condition = "input.popuParameters == 'Sign Test'",
+                numericInput(
+                  inputId = ns("signTestMd0"),
+                  label   = strong("Hypothesized Median of the Differences"),
+                  value   = 0,
+                  step    = 0.00001)
+              ),
+              
+              conditionalPanel(
+                ns = ns,
                 condition = "input.popuParameters == 'Population Proportions'",
                 
                 numericInput(
@@ -1388,7 +1400,7 @@ statInfrUI <- function(id) {
               condition  = "input.popuParameters == 'Wilcoxon rank sum test'",
               radioButtons(
                 inputId  = ns("normaprowrsRankSum"),
-                label    = strong("Method"), # A more descriptive label
+                label    = strong("Method"),
                 choices  = c("Exact", "Normal approximation (for large samples)"),
                 selected = "Normal approximation (for large samples)",
                 inline   = TRUE),
@@ -1437,7 +1449,7 @@ statInfrUI <- function(id) {
                 inputId = ns("depMeansQQPlot"),
                 label   = "Q-Q Plot of the Difference (d)",
                 value   = TRUE)
-            ), # Dep Means Graphs
+            ), # Dependent Means Graphs
             
             conditionalPanel(
               ns = ns,
@@ -1461,7 +1473,7 @@ statInfrUI <- function(id) {
                   title              = "Select graph(s) to display"
                 )
               )
-            ), # Wilcoxon Rank Sum Graphs
+            ), # Wilcoxon Rank Sum Test Graphs
             
             # Wilcoxon Signed Rank Test
             
@@ -1628,9 +1640,9 @@ statInfrUI <- function(id) {
                       options = list(placeholder = 'Select a factor',
                                      onInitialize = I('function() { this.setValue(""); }')))
                     ) #stacked column One-way ANOVA
-                  ) #anovaUploadInputs div
-                ) #tagList
-              ), #hidden tagList
+                  ) # anovaUploadInputs div
+                ) # tagList
+              ), # hidden tagList
               
               radioButtons(
                 inputId  = ns("anovaSigLvl"),
@@ -1728,10 +1740,10 @@ statInfrUI <- function(id) {
                       selected = NULL,
                       options = list(placeholder = 'Select a factor',
                                      onInitialize = I('function() { this.setValue(""); }')))
-                    ) #stacked column kw
-                  ) #kwUploadInputs div
+                    ) # stacked column kw
+                  ) # kwUploadInputs div
                 )
-              ), #hidden tagList
+              ), # hidden tagList
               
               radioButtons(
                 inputId = ns("kwSigLvl"),
@@ -1761,8 +1773,8 @@ statInfrUI <- function(id) {
                   title              = "Select graph(s) to display"
                 )
               )
-            ) #Kruskal-Wallis conditionalPanel
-          ), #Multiple Samples conditionalPanel
+            ) # Kruskal-Wallis conditionalPanel
+          ), # Multiple Samples conditionalPanel
           
           ### ------------ Categorical Samples (Chi-Square Test) ----------------------------
           conditionalPanel(
@@ -1918,7 +1930,7 @@ statInfrUI <- function(id) {
           
           shinyjs::hidden(div(id = ns("inferenceData"),
               
-              ### ------------ 1 Sample ----------------------------------------------------
+              ### ------------ Inference about One Sample ----------------------------------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.siMethod == '1'",
@@ -1996,7 +2008,7 @@ statInfrUI <- function(id) {
                       
                       uiOutput(ns("renderOnePopMeanData"))
                       ) #onePopMeanData Uploaded Data tabPanel
-                    )   #onePopMean Graphs tabPanel
+                    ) #onePopMean Graphs tabPanel
                   ), #onePopMean tabsetPanel
                 
                 #### ---------------- One Population Proportion ---------------------------------------------
@@ -2125,12 +2137,12 @@ statInfrUI <- function(id) {
                 ) # One Population Standard Deviation
               ), # "input.siMethod == '1'"
               
-              ### ------------ 2 Samples ---------------------------------------------------
-              conditionalPanel( #### Two Samp ----
+              ### ------------ Inference about Two Samples ---------------------------------------------------
+              conditionalPanel(
                                 ns = ns,
                                 condition = "input.siMethod == '2'",
                                 
-                                #### ---------------- Independent Pop Means ----------------------------------
+                                #### ---------------- Independent Population Means ----------------------------------
                                 conditionalPanel(
                                   ns = ns,
                                   condition = "input.popuParameters == 'Independent Population Means'",
@@ -3187,7 +3199,6 @@ statInfrServer <- function(id) {
     # ind means Mu Naught
     indmeansmunaught_iv$add_rule("indMeansMuNaught", sv_required())
     
-    
     wilcoxonUpload_iv$add_rule("wilcoxonUpl", sv_required())
     wilcoxonUpload_iv$add_rule("wilcoxonUpl", ~ if(is.null(fileInputs$rankSumStatus) || fileInputs$rankSumStatus == 'reset') "Required")
     wilcoxonUpload_iv$add_rule("wilcoxonUpl", ~ if(!(tolower(tools::file_ext(input$wilcoxonUpl$name)) %in% c("csv", "txt", "xls", "xlsx"))) "Unsupported file format. Please upload a CSV, TXT, XLS, or XLSX file.")
@@ -3667,7 +3678,7 @@ statInfrServer <- function(id) {
     multipleupload_iv$add_rule("multipleUserData", ~ if(ncol(multipleUploadData()) < 2) "Data must include at least two columns")
     # anovaupload_iv$add_rule("anovaUserData", ~ if(nrow(anovaUploadData()) < 2) "")
     
-    # ANOVA
+    # One-way ANOVA
     # anovamulti_iv$add_rule("anovaMultiColumns", sv_required())
     anovamulti_iv$add_rule("anovaMultiColumns", ~ if(length(input$anovaMultiColumns) < 2) "Please select at least two columns (groups) to conduct the analysis.")
     anovamulti_iv$add_rule("anovaMultiColumns", ~ if(length(input$anovaMultiColumns) > siMaxGroups) siTooManyColumnsMsg())
@@ -6219,7 +6230,7 @@ statInfrServer <- function(id) {
       return(sigLvl)
     })
     
-    ### ------------ One SD reactives --------------------------------------------
+    ### ------------ One Population Standard Deviation reactives --------------------------------------------
 
     oneSDCalcPressed <- reactiveVal(FALSE)
 
@@ -7410,7 +7421,7 @@ statInfrServer <- function(id) {
           errorClass = "myClass")
       }
       
-      #### ---------------- One Standard Deviation Validation
+      #### ---------------- One Population Standard Deviation Validation
       if(!oneSD_iv$is_valid()) {
         validate(
           need(input$SSDSampleSize, "Sample size (n) must be an integer greater than one.") %then%
@@ -8435,7 +8446,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       )
     })
 
-    #### ---- One Population Standard Deviation CI ----
+    #### ---- One Population Standard Deviation Confidence Interval ----
     output$oneSDCI <- renderUI({
       req(input$popuParameter == "Population Standard Deviation")
       req(input$siMethod == "1")
@@ -9057,7 +9068,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
     
     observeEvent(input[["oneSDHistogram-Density"]], siSyncHistogramYlab("oneSDHistogram"), ignoreInit = TRUE)
     
-    ### ------------ One Prop Outputs --------------------------------------------
+    ### ------------ One Proportion Outputs --------------------------------------------
     
     #### ----------------- #3 Graphs! ---------
     output$onePropBarGraph <- renderPlot({
@@ -9110,7 +9121,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         )
     })
     
-    #### ---------------- CI ----
+    #### ---------------- Confidence Interval ----
     output$onePropCI <- renderUI({
       req(siValid() && input$numTrials >= input$numSuccesses)
       
@@ -9301,7 +9312,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       ))
     })
     
-    #### ---------------- HT ----
+    #### ---------------- Hypothesis Testing ----
     output$onePropHT <- renderUI({
       req(siValid() && input$numTrials >= input$numSuccesses)
       
@@ -9381,7 +9392,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       withMathJax(shared, specific)
     }) # output$onePropHT
     
-    #### ---------------- HT Plot ----
+    #### ---------------- Hypothesis Testing Plot ----
     output$onePropHTPlot <- renderPlot({
       req(siValid(), input$onePropHTMethod == "Wald")
       res <- OnePropZTest(input$numSuccesses, input$numTrials, input$hypProportion,
@@ -9390,7 +9401,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                    OnePopHypTestInfo()$alternative)
     })
     
-    ### ------------- Ind Means Outputs ------------------------------------------
+    ### ------------- Independent Means Outputs ------------------------------------------
     output$indMeansUploadStatus <- renderUI({
       req(input$indMeansUserData)
       req(indmeansupload_iv$is_valid())
@@ -9419,7 +9430,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
     #### ------------- Q-Q Plots --------------------------
     
     output$indMeansQQPlot <- renderPlot({
-      # ind means qq plot
+      # Independent Means Q-Q plot
       if (input$dataAvailability2 == "Enter Raw Data") {
         dat1 <- createNumLst(input$raw_sample1)
         dat2 <- createNumLst(input$raw_sample2)
@@ -9432,7 +9443,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       df1 <- tibble(values = dat1)
       df2 <- tibble(values = dat2)
       
-      # QQ plot for sample 1
+      # Q-Q plot for sample 1
       qq1 <- RenderQQPlot(
         dat = df1,
         plotColour = input[["indMeansQQPlot-Colour"]],
@@ -9441,7 +9452,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         plotYlab = input[["indMeansQQPlot-Ylab"]],
         gridlines = input[["indMeansQQPlot-Gridlines"]])
       
-      # QQ plot for sample 2
+      # Q-Q plot for sample 2
       qq2 <- RenderQQPlot(
         dat = df2,
         plotColour = input[["indMeansQQPlot-Colour"]],
@@ -9483,7 +9494,6 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       }
       
       tagList(
-        
           withMathJax(
             conditionalPanel(
               ns = session$ns,
@@ -9766,7 +9776,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       }
     })
     
-    #### ----------------- HT ----
+    #### ----------------- Hypothesis Testing ----
     output$indMeansHT <- renderUI({
       
       intrpInfo <- TwoPopHypTestInfo()
@@ -11356,7 +11366,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
     })
 
     output$signedRankQQ <- renderPlot({
-      # signed rank qq plot
+      # signed rank Q-Q plot
       req(input$signedRankQQPlot)
       req(!is.null(signedRankedData()))
       
