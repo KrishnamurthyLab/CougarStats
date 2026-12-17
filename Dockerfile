@@ -17,83 +17,30 @@ RUN apt-get update && \
             libwebp-dev \
             curl
 
-## Install R packages
-RUN R -e \
-"install.packages(c('aplpack',          \
-                    'broom',            \
-                    'broom.helpers',    \
-                    'bslib',            \
-                    'car',              \
-                    'caret',            \
-                    'class',            \
-                    'colourpicker',     \
-                    'conflicted',       \
-                    'datamods',         \
-                    'DescTools',        \
-                    'dplyr',            \
-                    'DT',               \
-                    'e1071',            \
-                    'factoextra',       \
-                    'forecast',         \
-                    'generics',         \
-                    'GGally',           \
-                    'ggfortify',        \
-                    'ggplot2',          \
-                    'ggpubr',           \
-                    'ggsci',            \
-                    'gridExtra',        \
-                    'haven',            \
-                    'htmltools',        \
-                    'iml',              \
-                    'katex',            \
-                    'knitr',            \
-                    'latex2exp',        \
-                    'lmtest',           \
-                    'magrittr',         \
-                    'markdown',         \
-                    'MASS',             \
-                    'moments',          \
-                    'nortest',          \
-                    'plotly',           \
-                    'psych',            \
-                    'randomForest',     \
-                    'reactable',        \
-                    'readr',            \
-                    'readxl',           \
-                    'reshape2',         \
-                    'remotes',          \
-                    'ResourceSelection',\
-                    'rpart',            \
-                    'rpart.plot',       \
-                    'rstatix',          \
-                    'shapviz',          \
-                    'shiny',            \
-                    'shinyalert',       \
-                    'shinyjs',          \
-                    'shinyMatrix',      \
-                    'shinythemes',      \
-                    'shinyvalidate',    \
-                    'shinyWidgets',     \
-                    'skedastic',        \
-                    'sortable',         \
-                    'stringr',          \
-                    'sur',              \
-                    'thematic',         \
-                    'tibble',           \
-                    'tidyr',            \
-                    'tinytex',          \
-                    'tippy',            \
-		    'tools',            \
-                    'treeshap',         \
-                    'waiter',           \
-                    'writexl',          \
-                    'xgboost',          \
-                    'xml2',             \
-                    'xtable'),          \
-                  dependencies = TRUE); \
-  remotes::install_github('deepanshu88/shinyDarkmode'); \
-  remotes::install_github('goodekat/ggResidpanel'); \
-  remotes::install_github('rsquaredacademy/olsrr');"
+## Install R packages (the build fails if any of them cannot be loaded)
+RUN R -e " \
+pkgs <- c( \
+    'aplpack', 'broom', 'broom.helpers', 'BSDA', 'bslib', 'car', \
+    'caret', 'class', 'colourpicker', 'conflicted', 'datamods', \
+    'DescTools', 'dplyr', 'DT', 'e1071', 'factoextra', 'forecast', \
+    'generics', 'GGally', 'ggfortify', 'ggplot2', 'ggpubr', 'ggsci', \
+    'gridExtra', 'haven', 'htmltools', 'iml', 'katex', 'knitr', \
+    'latex2exp', 'lmtest', 'magrittr', 'markdown', 'MASS', 'moments', \
+    'nortest', 'plotly', 'psych', 'randomForest', 'reactable', \
+    'readr', 'readxl', 'reshape2', 'remotes', 'ResourceSelection', \
+    'rpart', 'rpart.plot', 'rstatix', 'shapviz', 'shiny', \
+    'shinyalert', 'shinyjs', 'shinyMatrix', 'shinythemes', \
+    'shinyvalidate', 'shinyWidgets', 'skedastic', 'sortable', \
+    'stringr', 'sur', 'thematic', 'tibble', 'tidyr', 'tinytex', \
+    'tippy', 'treeshap', 'waiter', 'writexl', 'xgboost', 'xml2', \
+    'xtable'); \
+install.packages(pkgs, dependencies = TRUE); \
+remotes::install_github('deepanshu88/shinyDarkmode@9ae7caf815ad3f5be6010895e1644920e031270f', upgrade = 'never'); \
+remotes::install_github('goodekat/ggResidpanel@ac92cc485def196324817e32d17d814def93b7ad', upgrade = 'never'); \
+remotes::install_github('rsquaredacademy/olsrr@882937d0369f84a4f3098cbe1b00c727808f4e22', upgrade = 'never'); \
+all_pkgs <- c(pkgs, 'shinyDarkmode', 'ggResidpanel', 'olsrr'); \
+ok <- vapply(all_pkgs, requireNamespace, logical(1), quietly = TRUE); \
+if (!all(ok)) stop('Not installed: ', toString(all_pkgs[!ok]))"
 
 # copy our application into the server, where 'R' is the local path to the app
 # Usage: docker build --build-arg APPLICATION_DIRECTORY=<the directory of the
@@ -118,16 +65,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
 LABEL org.opencontainers.image.source=https://github.com/krishnamurthylab/cougarstats
 LABEL org.opencontainers.image.description="The latest, containerized version of CougarStats."
 
-# The app runs as one single-threaded R process: every session shares it, so a
-# long computation in one session delays all others, and a crash ends every
-# session. Production runs on DigitalOcean App Platform with 1 shared vCPU and
-# 2 GB RAM; to test locally under the same limits:
-#   docker run -d --restart unless-stopped --cpus 1 --memory 2g -p 3838:3838 <image>
-# The app idles at about 370 MB. The largest Random Forest allowed
-# (RF_MAX_TRAIN_TREES in R/randomForest.R) peaked at 0.9 GB in a 2 GB test.
-# A container that runs out of memory is killed with every session in it, so
-# raise that limit only together with a bigger instance.
-# Removing the single-process blocking needs more than one replica of this
-# container behind a proxy with sticky sessions (websocket support, long read
-# timeout), so each user stays on one R process.
 CMD ["R", "-e", "shiny::runApp('/srv/shiny-server', host='0.0.0.0', port=3838)"]
