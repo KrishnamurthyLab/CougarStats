@@ -7366,11 +7366,11 @@ statInfrServer <- function(id) {
       if(!onemeanupload_iv$is_valid()) {
         
         if(is.null(input$oneMeanUserData)) {
-          validate("Please upload a file.")
+          validate("Please upload data before calculating.")
         }
         
         validate(
-          need(!is.null(fileInputs$oneMeanStatus) && fileInputs$oneMeanStatus == 'uploaded', "Please upload a file."),
+          need(!is.null(fileInputs$oneMeanStatus) && fileInputs$oneMeanStatus == 'uploaded', "Please upload data before calculating."),
           errorClass = "myClass")
         
         validate(
@@ -7440,9 +7440,9 @@ statInfrServer <- function(id) {
       }
 
       if(!onesdupload_iv$is_valid()) {
-        if (is.null(input$sdUserData)) validate("Please upload a file.")
+        if (is.null(input$sdUserData)) validate("Please upload data before calculating.")
         validate(
-          need(!is.null(fileInputs$sdStatus) && fileInputs$sdStatus == 'uploaded', "Please upload a file."),
+          need(!is.null(fileInputs$sdStatus) && fileInputs$sdStatus == 'uploaded', "Please upload data before calculating."),
           errorClass = "myClass")
         validate(
           need(!is.null(SDUploadData()), siUploadErrorMsg(input$sdUserData)),
@@ -7568,11 +7568,11 @@ statInfrServer <- function(id) {
       if(!indmeansupload_iv$is_valid()) {
         
         if(is.null(input$indMeansUserData)) {
-          validate("Please upload a file.")
+          validate("Please upload data before calculating.")
         }
         
         validate(
-          need(!is.null(fileInputs$indMeansStatus) && fileInputs$indMeansStatus == 'uploaded', "Please upload a file."),
+          need(!is.null(fileInputs$indMeansStatus) && fileInputs$indMeansStatus == 'uploaded', "Please upload data before calculating."),
           errorClass = "myClass")
         
         validate(
@@ -7657,11 +7657,11 @@ statInfrServer <- function(id) {
       if(!wilcoxonUpload_iv$is_valid()) {
         
         if(is.null(input$wilcoxonUpl)) {
-          validate("Please upload a file.")
+          validate("Please upload data before calculating.")
         }
         
         validate(
-          need(!is.null(fileInputs$rankSumStatus) && fileInputs$rankSumStatus == 'uploaded', "Please upload a file."),
+          need(!is.null(fileInputs$rankSumStatus) && fileInputs$rankSumStatus == 'uploaded', "Please upload data before calculating."),
           errorClass = "myClass")
         
         validate(
@@ -7713,11 +7713,11 @@ statInfrServer <- function(id) {
       if(!signedRankUpload_iv$is_valid()) {
         
         if(is.null(input$signedRankUpl)) {
-          validate("Please upload a file.")
+          validate("Please upload data before calculating.")
         }
         
         validate(
-          need(!is.null(fileInputs$signedRankStatus) && fileInputs$signedRankStatus == 'uploaded', "Please upload a file."),
+          need(!is.null(fileInputs$signedRankStatus) && fileInputs$signedRankStatus == 'uploaded', "Please upload data before calculating."),
           errorClass = "myClass")
         
         validate(
@@ -7802,11 +7802,11 @@ statInfrServer <- function(id) {
       if(!depmeansupload_iv$is_valid()) {
         
         if(is.null(input$depMeansUserData)) {
-          validate("Please upload a file.")
+          validate("Please upload data before calculating.")
         }
         
         validate(
-          need(!is.null(fileInputs$depMeansStatus) && fileInputs$depMeansStatus == 'uploaded', "Please upload a file."),
+          need(!is.null(fileInputs$depMeansStatus) && fileInputs$depMeansStatus == 'uploaded', "Please upload data before calculating."),
           errorClass = "myClass")
         
         validate(
@@ -8005,11 +8005,11 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       if(!twopopvarupload_iv$is_valid()) {
         
         if(is.null(input$twoPopVarUserData)) {
-          validate("Please upload a file.")
+          validate("Please upload data before calculating.")
         }
         
         validate(
-          need(!is.null(fileInputs$twoPopVarStatus) && fileInputs$twoPopVarStatus == 'uploaded', "Please upload a file."),
+          need(!is.null(fileInputs$twoPopVarStatus) && fileInputs$twoPopVarStatus == 'uploaded', "Please upload data before calculating."),
           errorClass = "myClass")
 
         validate(
@@ -8062,11 +8062,11 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       #### ---------------- One-way ANOVA and Kruskal-Wallis Test Upload Validation
       if(!multipleUploadValid()) {
         if(is.null(input$multipleUserData)) {
-          validate("Please upload a file.")
+          validate("Please upload data before calculating.")
         }
         
         validate(
-          need(!is.null(fileInputs$multipleStatus) && fileInputs$multipleStatus == 'uploaded', "Please upload a file."),
+          need(!is.null(fileInputs$multipleStatus) && fileInputs$multipleStatus == 'uploaded', "Please upload data before calculating."),
           errorClass = "myClass")
         
         validate(

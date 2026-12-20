@@ -911,11 +911,11 @@ descStatsServer <- function(id) {
       if(!dsupload_iv$is_valid())
       {
         if(is.null(input$dsUserData)) {
-          validate("Please upload a file.")
+          validate("Please upload data before calculating.")
         }
         
         validate(
-          need(!is.null(fileInputs$dsStatus) && fileInputs$dsStatus == 'uploaded', "Please upload a file."),
+          need(!is.null(fileInputs$dsStatus) && fileInputs$dsStatus == 'uploaded', "Please upload data before calculating."),
           errorClass = "myClass"
         )
         

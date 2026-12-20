@@ -328,7 +328,7 @@ XGBServer <- function(id, data, shared_explanatory, shared_response, clear_trigg
     output$fileImportUserMessage <- renderUI({
       if (noFileCalculate()) {
         tags$div(class = "shiny-output-error-validation",
-                 "Required: Cannot calculate without a data file.")
+                 "Please upload data before calculating.")
       } else {
         msg <- xgb_message()
         if (is.null(msg)) return(NULL)

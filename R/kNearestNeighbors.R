@@ -480,7 +480,7 @@ KNNServer <- function(id, data, shared_explanatory, shared_response, clear_trigg
       if (isTRUE(fileImportError())) {
         tags$p(
           style = "color: red; font-weight: bold; margin-bottom: 10px;",
-          "Required: Cannot calculate without a data file."
+          "Please upload data before calculating."
         )
       } else {
         msg <- knn_message()
