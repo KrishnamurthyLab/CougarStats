@@ -25,7 +25,7 @@ machineLearningUI <- function(id) {
       shinyjs::useShinyjs(),
       HTML(uploadDataDisclaimer),
       fileInput(ns("mlDataFile"),
-                tags$b("Upload Data (.csv, .xls, .xlsx, .txt, .sas7bdat, .sav, .dta, .rds, .mtp, .mwx, .mpx)"),
+                tags$b("Upload your data (.csv, .xls, .xlsx, .txt, .sas7bdat, .sav, .dta, .rds, .mtp, .mwx, .mpx)"),
                 accept = c("text/csv", "text/comma-separated-values",
                            "text/tab-separated-values", "text/plain",
                            ".csv", ".tsv", ".txt", ".xls", ".xlsx",
