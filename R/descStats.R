@@ -77,68 +77,89 @@ descStatsUI <- function(id) {
                     choices  = c(""),
                     multiple = FALSE,
                     options  = list(placeholder = 'Select a variable',
-                                    onInitialize = I('function() { this.setValue(""); }')))
+                                    onInitialize = I('function() { this.setValue(""); }')
+                                    )
+                    ),
+                  textOutput(ns("dsVarTypeNote"))
                 )
               ),
             ),
             br(),
             
-            shinyWidgets::pickerInput(
-              inputId  = ns("dsTableFilters"),
-              label    = strong("Statistics"), 
-              choices  = list(
-                Descriptives          = c("Observations", 
-                                          "Sum", 
-                                          "Sum of Squares", 
-                                          "Mean", 
-                                          "Mode"),
-                'Five Number Summary' = c("Minimum", 
-                                          "First Quartile (Q1)", 
-                                          "Second Quartile or Median (Q2)", 
-                                          "Third Quartile (Q3)", 
-                                          "Maximum"),
-                Outliers              = c("IQR", 
-                                          "Potential Outliers"),
-                Dispersion            = c("Range", 
-                                          "Sample Standard Deviation", 
-                                          "Sample Variance", 
-                                          "Standard Error of the Mean", 
-                                          "Coefficient of Variation"),
-                Distribution          = c("Skewness", 
-                                          "Kurtosis")),
-              selected = c("Observations",
-                           "Mean",
-                           "Mode",
-                           "Minimum", 
-                           "First Quartile (Q1)", 
-                           "Second Quartile or Median (Q2)", 
-                           "Third Quartile (Q3)", 
-                           "IQR",
-                           "Potential Outliers",
-                           "Maximum", 
-                           "Sample Standard Deviation",
-                           "Sample Variance"),
-              options  = pickerOptions(
-                actionsBox = TRUE,
-                selectedTextFormat = 'count',
-                style = "btn-outline-primary",
-                hideDisabled = TRUE),
-              multiple = TRUE),
-            br(),
+            # ---- Menus for numeric data ----
+            conditionalPanel(
+              ns = ns,
+              condition = "!(input.dataInput == 'Upload Data' && output.dsVarType == 'categorical')",
+              
+              shinyWidgets::pickerInput(
+                inputId  = ns("dsTableFilters"),
+                label    = strong("Statistics"),
+                choices  = list(
+                  Descriptives          = c("Observations", "Sum", "Sum of Squares", "Mean", "Mode"),
+                  'Five Number Summary' = c("Minimum", "First Quartile (Q1)",
+                                            "Second Quartile or Median (Q2)",
+                                            "Third Quartile (Q3)", "Maximum"),
+                  Outliers              = c("IQR", "Potential Outliers"),
+                  Dispersion            = c("Range", "Sample Standard Deviation", "Sample Variance",
+                                            "Standard Error of the Mean", "Coefficient of Variation"),
+                  Distribution          = c("Skewness", "Kurtosis")),
+                selected = c("Observations", "Mean", "Mode", "Minimum", "First Quartile (Q1)",
+                             "Second Quartile or Median (Q2)", "Third Quartile (Q3)", "IQR",
+                             "Potential Outliers", "Maximum", "Sample Standard Deviation",
+                             "Sample Variance"),
+                options  = pickerOptions(
+                  actionsBox = TRUE,
+                  selectedTextFormat = 'count',
+                  style = "btn-outline-primary",
+                  hideDisabled = TRUE),
+                multiple = TRUE),
+              br(),
+              
+              shinyWidgets::pickerInput(
+                inputId = ns("dsGraphOptions"),
+                label = strong("Graph Options"),
+                choices = c("Boxplot", "Histogram"),
+                selected = c("Boxplot", "Histogram"),
+                multiple = TRUE,
+                options = list(
+                  `actions-box` = TRUE,
+                  `live-search` = TRUE,
+                  selectedTextFormat = "values",
+                  multipleSeperator = ", ",
+                  title = "Select graph(s) to display"))
+            ),
             
-            shinyWidgets::pickerInput(
-              inputId = ns("dsGraphOptions"),
-              label = strong("Graph Options"),
-              choices = c("Boxplot", "Histogram"),
-              selected = c("Boxplot", "Histogram"),
-              multiple = TRUE,
-              options = list(
-                `actions-box` = TRUE,
-                `live-search` = TRUE,
-                selectedTextFormat = "values",
-                multipleSeperator = ", ",
-                title = "Select graph(s) to display"
-              )),
+            # ---- Menus for categorical data ----
+            conditionalPanel(
+              ns = ns,
+              condition = "input.dataInput == 'Upload Data' && output.dsVarType == 'categorical'",
+              
+              shinyWidgets::pickerInput(
+                inputId  = ns("dsCatStats"),
+                label    = strong("Statistics"),
+                choices  = list(
+                  'Frequency Table' = c("Frequency", "Relative Frequency", "Percent"),
+                  Summary           = c("Observations", "Missing Values",
+                                        "Number of Categories", "Mode",
+                                        "Modal Frequency", "Modal Proportion")),
+                selected = c("Frequency", "Relative Frequency", "Percent",
+                             "Observations", "Missing Values",
+                             "Number of Categories", "Mode",
+                             "Modal Frequency", "Modal Proportion"),
+                options  = pickerOptions(
+                  actionsBox = TRUE,
+                  selectedTextFormat = 'count',
+                  style = "btn-outline-primary"),
+                multiple = TRUE),
+              br(),
+              
+              shinyWidgets::pickerInput(
+                inputId  = ns("dsCatGraphs"),
+                label    = strong("Graph Options"),
+                choices  = c("Bar Graph"),
+                selected = "Bar Graph",
+                multiple = TRUE)
+            ),
 
             br(),
             
@@ -152,7 +173,7 @@ descStatsUI <- function(id) {
               label   = "Reset Values",
               class   = "act-btn")
           )
-      ), #sidebarPanel
+      ), # sidebarPanel
       
       mainPanel(
         #   -------------------------------- #  
@@ -170,6 +191,10 @@ descStatsUI <- function(id) {
                 id = ns("dsTable"),
                 title = "Descriptive Statistics",
                 value = "Descriptive Statistics",
+                
+                conditionalPanel(
+                  ns = ns,
+                  condition = "!(input.dataInput == 'Upload Data' && output.dsVarType == 'categorical')",
                   
                   conditionalPanel(
                     ns = ns,
@@ -209,9 +234,24 @@ descStatsUI <- function(id) {
                       target = "_blank"
                     ),
                     ". Different methods may produce slightly different values."
+                    )
                   )
-                )
-                ), # dsTable tabPanel
+              ),
+              
+             conditionalPanel(
+                  ns = ns,
+                  condition = "input.dataInput == 'Upload Data' && output.dsVarType == 'categorical'",
+                  
+                  h3("Summary Statistics"),
+                  tableOutput(ns("dsCatSummary")),
+                  
+                  h3("Frequency Table"),
+                  tags$style(HTML(sprintf(
+                    "#%s table tbody tr:last-child { font-weight: bold; }",
+                    ns("dsFreqTable")))),
+                  tableOutput(ns("dsFreqTable"))
+              )
+          ), # dsTable tabPanel
                   
                   tabPanel(
                     id    = ns("dsCalculations"),
@@ -252,8 +292,8 @@ descStatsUI <- function(id) {
                       titlePanel(tags$u("Interquartile Range")),
                       br(),
                       uiOutput(ns("dsIQRCalc")),
-                    ), #column
-                   ), #fluidRow
+                    ), # column
+                   ), # fluidRow
                   ),
               
                   tabPanel(
@@ -263,39 +303,54 @@ descStatsUI <- function(id) {
                     
                     conditionalPanel(
                       ns = ns,
-                      condition = "input.dsGraphOptions.indexOf('Boxplot') > -1",
-                      
-                      h3("Boxplot"),
-                      br(),
-                      plotOptionsMenuUI(
-                        id       = ns("dsBoxplot"), 
-                        plotType = "Boxplot",
-                        title    = "Boxplot"),
-                      
-                      plotOutput(ns("dsBoxplot"), height = "400px", width = "auto"),
-                      br(),
-                      boxplotDisclaimer,
-                      br(),
-                      hr(),
-                      br()
-                    ), # Boxplot
+                      condition = "!(input.dataInput == 'Upload Data' && output.dsVarType == 'categorical')",
                     
-                    conditionalPanel(
-                      ns = ns,
-                      condition = "input.dsGraphOptions.indexOf('Histogram') > -1",
+                        conditionalPanel(
+                          ns = ns,
+                          condition = "input.dsGraphOptions.indexOf('Boxplot') > -1",
+                          
+                          h3("Boxplot"),
+                          br(),
+                          
+                          plotOptionsMenuUI(
+                            id       = ns("dsBoxplot"), 
+                            plotType = "Boxplot",
+                            title    = "Boxplot"),
                       
-                      h3("Histogram"),
-                      br(),
-                      plotOptionsMenuUI(
-                        id    = ns("dsHisto"),
-                        plotType = "Histogram",
-                        title = "Histogram",
-                        ylab = "Frequency"),
-                      plotOutput(ns("dsHistogram"), height = "400px", width = "auto"),
-                      br(),
-                      hr(),
-                      br()
-                    ) # Histogram
+                          plotOutput(ns("dsBoxplot"), height = "400px", width = "auto"),
+                          br(),
+                          boxplotDisclaimer,
+                          br(),
+                          hr(),
+                          br()
+                        ), # Boxplot
+                    
+                        conditionalPanel(
+                          ns = ns,
+                          condition = "input.dsGraphOptions.indexOf('Histogram') > -1",
+                          
+                          h3("Histogram"),
+                          br(),
+                          plotOptionsMenuUI(
+                            id    = ns("dsHisto"),
+                            plotType = "Histogram",
+                            title = "Histogram",
+                            ylab = "Frequency"),
+                          plotOutput(ns("dsHistogram"), height = "400px", width = "auto"),
+                          br(),
+                          hr(),
+                          br()
+                        ) # Histogram
+                      ), # numeric graphs
+              
+                      conditionalPanel(
+                        ns = ns,
+                        condition = "input.dataInput == 'Upload Data' && output.dsVarType == 'categorical'",
+                        h3("Bar Graph"),
+                        radioButtons(ns("dsBarScale"), label = NULL,
+                            choices = c("Frequency", "Percent"), inline = TRUE),
+                        plotOutput(ns("dsBarGraph"), height = "400px")
+                      ) # categorical graphs
                   ), # Graphs tabPanel
 
               tabPanel(
@@ -303,12 +358,13 @@ descStatsUI <- function(id) {
                 title = "Uploaded Data",
                 value = "Uploaded Data",
                 uiOutput(ns("renderDSData"))
-              )
+              ) # tabPanel
             ) # navbarPage
-        )) # descriptiveStatsMP
+          )
+        ) # descriptiveStatsMP
       ) # mainPanel
     ) # sidebarLayout
-  )
+  ) # tagList
 }
 
 descStatsServer <- function(id) {
@@ -334,26 +390,28 @@ descStatsServer <- function(id) {
     dsupload_iv$add_rule("dsUserData", ~ if(!(tolower(tools::file_ext(input$dsUserData$name)) %in% c("csv", "txt", "xls", "xlsx", "sas7bdat", "sav", "dta", "rds", "mtp", "mwx", "mpx"))) "File format not accepted.")
     # Why the file reader rejected the file (e.g. too large, .rds is not a data frame)
     dsupload_iv$add_rule("dsUserData", ~ uploadValidationMessage(dsUploadData()))
-    dsupload_iv$add_rule("dsUserData", ~ if(ncol(dsUploadData()) < 1) "Data must include one variable")
-    dsupload_iv$add_rule("dsUserData", ~ if(nrow(dsUploadData()) < 2) "Samples must include at least two observations")
+    dsupload_iv$add_rule("dsUserData", ~ if(ncol(dsUploadData()) < 1) "Data must include at least one variable.")
+    dsupload_iv$add_rule("dsUserData", ~ if(nrow(dsUploadData()) < 2) "Data must include at least two observations.")
     
     dsuploadvars_iv$add_rule("dsUploadVars", sv_required())
+    
     dsuploadvars_iv$add_rule("dsUploadVars", ~ {
-      if (checkNumeric()) {
-        "Selected variable contains non-numeric data."
-      }
+      if (dsVarType() == "unsupported") "Selected variable type is not supported."
     })
+    
     dsuploadvars_iv$add_rule("dsUploadVars", ~ {
       col_data <- dsUploadData()[[.x]]      
       if(length(na.omit(col_data)) < 2) {   
         "Selected column must have at least two observations."
       }
     })
+    
     dsuploadvars_iv$add_rule("dsUploadVars", ~ {
       if(any(is.infinite(dsUploadData()[[.x]]))) {
         "Selected variable contains infinite values."
       }
     })
+    
     # ------------------ #
     #     Conditions     #
     # ------------------ #
@@ -611,6 +669,8 @@ descStatsServer <- function(id) {
     # Snapshot of the last successful Calculate (data, totals and the full statistics
     # table). The result outputs are created once and read this value.
     dsCalc <- reactiveVal(NULL)
+    
+    dsCatCalc <- reactiveVal(NULL)
 
     # Message shown in the results message area when Calculate fails unexpectedly
     dsCalcError <- reactiveVal(NULL)
@@ -676,7 +736,7 @@ descStatsServer <- function(id) {
                                     "Sum of Squares", 
                                     "Mean", 
                                     "Mode",
-                                    "Mode Frequency",
+                                    "Modal Frequency",
                                     "Minimum", 
                                     "First Quartile (Q<sub>1</sub>)", 
                                     "Second Quartile or Median (Q<sub>2</sub>)", 
@@ -721,7 +781,7 @@ descStatsServer <- function(id) {
                         "Sum of Squares", 
                         "Mean", 
                         "Mode",
-                        "Mode Frequency",
+                        "Modal Frequency",
                         "Minimum", 
                         "First Quartile (Q1)", 
                         "Second Quartile or Median (Q2)", 
@@ -746,15 +806,21 @@ descStatsServer <- function(id) {
       
       return(df)
     })
-    
-    checkNumeric <- eventReactive(input$dsUploadVars, {
-      dat <- as.data.frame(dsUploadData())[, input$dsUploadVars, drop = FALSE]
-      
-      # Check if any selected columns are non-numeric
-      invalid <- any(!sapply(dat, is.numeric))
-      
-      return(invalid)
+
+    # ---- Detect the variable type of the selected column ----
+    dsVarType <- reactive({
+      req(input$dataInput == "Upload Data", input$dsUploadVars)
+      x <- as.data.frame(dsUploadData())[[input$dsUploadVars]]
+      req(!is.null(x))
+      if (is.numeric(x)) "numeric"
+      else if (is.character(x) || is.factor(x) || is.logical(x)) "categorical"
+      else "unsupported"
     })
+    
+    output$dsVarType <- reactive(dsVarType())
+    outputOptions(output, "dsVarType", suspendWhenHidden = FALSE)
+    output$dsVarTypeNote <- renderText(
+      paste("Variable type:", tools::toTitleCase(dsVarType())))
     
     # --------------------------------------------------------------------- #
     ### Observers ----
@@ -764,7 +830,7 @@ descStatsServer <- function(id) {
       rowFilter <- input$dsTableFilters
       
       if ("Mode" %in% input$dsTableFilters && df['Mode', 3] != "No mode exists.") {
-        rowFilter <- c(rowFilter, "Mode Frequency")
+        rowFilter <- c(rowFilter, "Modal Frequency")
       }
       
       if ("Potential Outliers" %in% input$dsTableFilters) {
@@ -793,6 +859,9 @@ descStatsServer <- function(id) {
       hideTab(inputId = "dsTabset", target = "Calculations")
       hideTab(inputId = "dsTabset", target = "Graphs")
       dsResultsShown(FALSE)
+      
+      # With the result tabs hidden, show the data rather than a blank panel
+      if (identical(input$dataInput, "Upload Data")) goToUploadedDataTab()
     }
 
     showResultTabs <- function() {
@@ -929,10 +998,12 @@ descStatsServer <- function(id) {
           need(input$dsUploadVars != "", "Please select a variable."),
           errorClass = "myClass"
         )
+        
         validate(
-          need(!checkNumeric(), "Selected variable contains non-numeric data."),
+          need(dsVarType() != "unsupported", "Selected variable type is not supported."),
           errorClass = "myClass"
         )
+        
         validate(
           need(
             length(na.omit(dsUploadData()[[input$dsUploadVars]])) >= 2,
@@ -963,15 +1034,32 @@ descStatsServer <- function(id) {
         validate(dsCalcError(), errorClass = "myClass")
       }
     })
-    
+
     observeEvent(input$goDescpStats, {
       dsCalcError(NULL)
       
       # An unexpected error here would otherwise end the session. Silent errors
       # (req/validate) keep their usual meaning and are passed on.
       tryCatch({
-        if(ds_iv$is_valid())
+        if (ds_iv$is_valid() && input$dataInput == "Upload Data" &&
+            dsVarType() == "categorical")
         {
+          # ---- Categorical variable ----
+          dsReset(FALSE)
+          dsCatCalc(as.data.frame(dsUploadData())[[input$dsUploadVars]])
+          
+          shinyjs::show("descriptiveStatsMP")
+          showResultTabs()
+          hideTab(inputId = "dsTabset", target = "Calculations")
+          if (is.null(input$dsCatGraphs)) {
+            hideTab(inputId = "dsTabset", target = "Graphs")
+          } else {
+            showTab(inputId = "dsTabset", target = "Graphs")
+          }
+        }
+        else if (ds_iv$is_valid())
+        {
+          # ---- Numerical variable ----
           dsReset(FALSE)
           
           df <- getDsDataframe()
@@ -997,7 +1085,7 @@ descStatsServer <- function(id) {
       }, error = function(e) {
         if(inherits(e, "shiny.silent.error")) stop(e)
         
-        message("[descStats] Calculate failed: ", conditionMessage(e))
+        message("[descStats] Calculations failed: ", conditionMessage(e))
         dsCalcError(paste("The calculation could not be completed:", conditionMessage(e)))
         hideResultTabs()
       })
@@ -1251,6 +1339,87 @@ descStatsServer <- function(id) {
       )
     })
     
+    output$dsFreqTable <- renderTable({
+      x <- dsCatCalc()
+      req(x)
+      cols <- intersect(c("Frequency", "Relative Frequency", "Percent"), input$dsCatStats)
+      validate(need(length(cols) > 0,
+                    "Select one or more Frequency Table items from the Statistics menu."))
+      
+      counts <- table(x)          # missing values are excluded
+      n      <- sum(counts)
+      freq   <- as.vector(counts)
+      
+      tab <- data.frame(
+        Category             = c(names(counts), "Total"),
+        Frequency            = sprintf("%d", as.integer(c(freq, n))),
+        `Relative Frequency` = sprintf("%.4f", c(freq / n, 1)),
+        Percent              = sprintf("%.2f", c(100 * freq / n, 100)),
+        check.names = FALSE
+      )
+      tab[, c("Category", cols), drop = FALSE]
+    }, striped = TRUE, bordered = TRUE, hover = TRUE, align = "c")
+    
+    output$dsCatSummary <- renderTable({
+      x <- dsCatCalc()
+      req(x)
+      
+      counts <- table(x)                 # missing values are excluded
+      n      <- sum(counts)
+      top    <- max(counts)
+      modes  <- names(counts)[as.vector(counts) == top]
+      noMode <- top == 1                 # every value occurs only once
+      
+      values <- c(
+        "Observations"         = sprintf("%d", as.integer(n)),
+        "Missing Values"       = sprintf("%d", sum(is.na(x))),
+        "Number of Categories" = sprintf("%d", length(counts)),
+        "Mode"                 = if (noMode) "No mode exists." else paste(modes, collapse = ", "),
+        "Modal Frequency"      = if (noMode) "-" else sprintf("%d", as.integer(top)),
+        "Modal Proportion"     = if (noMode) "-" else sprintf("%.4f", top / n)
+      )
+      
+      keep <- intersect(names(values), input$dsCatStats)
+      validate(need(length(keep) > 0,
+                    "Select one or more Summary items from the Statistics menu."))
+      
+      data.frame(Statistic = keep, Value = unname(values[keep]))
+    }, striped = TRUE, bordered = TRUE, hover = TRUE, align = "lc")
+    
+    output$dsBarGraph <- renderPlot({
+      x <- dsCatCalc()
+      req(x)
+      
+      counts <- table(x)
+      df <- data.frame(Category = factor(names(counts), levels = names(counts)),
+                       Count    = as.vector(counts))
+      
+      pct <- input$dsBarScale == "Percent"
+      df$Height <- if (pct) 100 * df$Count / sum(df$Count) else df$Count
+      df$Label  <- if (pct) sprintf("%.2f%%", df$Height) else as.character(df$Count)
+      varName <- isolate(input$dsUploadVars)
+      
+      ggplot2::ggplot(df, ggplot2::aes(x = Category, y = Height)) +
+        ggplot2::geom_col(fill = "#1a5276", width = 0.7) +
+        ggplot2::geom_text(ggplot2::aes(label = Label), vjust = -0.4, size = 5) +
+        ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0, 0.1))) +
+        ggplot2::labs(title = paste("Bar Graph of", varName), x = varName,
+                      y = if (pct) "Percent" else "Frequency") +
+        ggplot2::theme_classic(base_size = 16) +
+        ggplot2::theme(
+          plot.title   = ggplot2::element_text(size = 24, face = "bold", hjust = 0.5,
+                                               margin = ggplot2::margin(0, 0, 10, 0)),
+          axis.title.x = ggplot2::element_text(size = 16, face = "bold",
+                                               margin = ggplot2::margin(8, 0, 0, 0)),
+          axis.title.y = ggplot2::element_text(size = 16, face = "bold",
+                                               margin = ggplot2::margin(0, 8, 0, 0)),
+          axis.text.x  = ggplot2::element_text(size = 14, face = "bold",
+                                               margin = ggplot2::margin(8, 0, 0, 0)),
+          axis.text.y  = ggplot2::element_text(size = 14, face = "bold",
+                                               margin = ggplot2::margin(0, 8, 0, 0))
+        )
+    })
+    
     # The table has a value only after the first Calculate (dsTableDf() is NULL
     # until then), so nothing is built at session start. The wrapper is re-created
     # with every new value and both outputs stay unsuspended: DT postpones rendering
@@ -1351,6 +1520,17 @@ descStatsServer <- function(id) {
       }
     }, ignoreNULL = FALSE, ignoreInit = TRUE)
     
+    observeEvent(input$dsCatGraphs, {
+      req(dsResultsShown(), input$dataInput == "Upload Data",
+          dsVarType() == "categorical")
+      if (is.null(input$dsCatGraphs)) {
+        updateNavbarPage(session, "dsTabset", selected = "Descriptive Statistics")
+        hideTab(inputId = "dsTabset", target = "Graphs")
+      } else {
+        showTab(inputId = "dsTabset", target = "Graphs")
+      }
+    }, ignoreNULL = FALSE, ignoreInit = TRUE)
+    
     observeEvent(input$goDescpStats, {
       if (input$dataInput == "Enter Raw Data") {
         shinyjs::show(id = "descriptiveStatsMP")
@@ -1379,6 +1559,7 @@ descStatsServer <- function(id) {
 
     # Clear labels when Calculate is pressed on a different raw dataset
     lastRawCalc <- reactiveVal(NULL)
+    
     observeEvent(input$goDescpStats, {
       if (input$dataInput == "Enter Raw Data") {
         if (!is.null(lastRawCalc()) && !identical(lastRawCalc(), input$descriptiveStat)) {
@@ -1406,7 +1587,16 @@ descStatsServer <- function(id) {
                                      "Potential Outliers", "Maximum",
                                      "Sample Standard Deviation",
                                      "Sample Variance"))
+      
       updatePickerInput(session, "dsGraphOptions", selected = c("Boxplot", "Histogram"))
+      
+      updatePickerInput(session, "dsCatStats",
+                        selected = c("Frequency", "Relative Frequency", "Percent",
+                                     "Observations", "Missing Values",
+                                     "Number of Categories", "Mode",
+                                     "Modal Frequency", "Modal Proportion"))
+      
+      updatePickerInput(session, "dsCatGraphs", selected = "Bar Graph")
 
       keepUpload <- input$dataInput == "Upload Data" &&
         !is.null(input$dsUserData) && dsupload_iv$is_valid()
@@ -1436,7 +1626,5 @@ descStatsServer <- function(id) {
         }
       }
     })
-
-    # **************************************************************************** #
   })
 }

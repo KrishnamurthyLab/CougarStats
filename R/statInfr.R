@@ -241,7 +241,7 @@ statInfrUI <- function(id) {
 
                 selectizeInput(
                   inputId = ns("oneMeanVariable"),
-                  label   = strong("Select a column for analysis"),
+                  label   = strong("Choose a Variable"),
                   choices = c(""),
                   options = list(placeholder = 'Select a column',
                                  onInitialize = I('function() { this.setValue(""); }'))),
@@ -371,7 +371,7 @@ statInfrUI <- function(id) {
 
                 selectizeInput(
                   inputId = ns("sdVariable"),
-                  label   = strong("Select a column for analysis"),
+                  label   = strong("Choose a Variable"),
                   choices = c(""),
                   options = list(placeholder = 'Select a column',
                                  onInitialize = I('function() { this.setValue(""); }')))
@@ -773,14 +773,14 @@ statInfrUI <- function(id) {
 
                 selectizeInput(
                   inputId = ns("indMeansUplSample1"),
-                  label   = strong("Column for Sample 1"),
+                  label   = strong("Choose a Column for Sample 1"),
                   choices = c(""),
                   options = list(placeholder = 'Select a column',
                                  onInitialize = I('function() { this.setValue(""); }'))),
                 
                 selectizeInput(
                   inputId = ns("indMeansUplSample2"),
-                  label   = strong("Column for Sample 2"),
+                  label   = strong("Choose a Column for Sample 2"),
                   choices = c(""),
                   options = list(placeholder = 'Select a column',
                                  onInitialize = I('function() { this.setValue(""); }'))),
@@ -901,14 +901,14 @@ statInfrUI <- function(id) {
 
                 selectizeInput(
                   inputId = ns("wilcoxonUpl1"),
-                  label   = strong("Column for Sample 1"),
+                  label   = strong("Choose a Column for Sample 1"),
                   choices = c(""),
                   options = list(placeholder = 'Select a column',
                                  onInitialize = I('function() { this.setValue(""); }'))),
                 
                 selectizeInput(
                   inputId = ns("wilcoxonUpl2"),
-                  label   = strong("Column for Sample 2"),
+                  label   = strong("Choose a Column for Sample 2"),
                   choices = c(""),
                   options = list(placeholder = 'Select a column',
                                  onInitialize = I('function() { this.setValue(""); }')))
@@ -1275,14 +1275,14 @@ statInfrUI <- function(id) {
                 
                 selectizeInput(
                   inputId = ns("twoPopVarUplSample1"),
-                  label   = strong("Column for Sample 1"),
+                  label   = strong("Choose a Column for Sample 1"),
                   choices = c(""),
                   options = list(placeholder = 'Select a column',
                                  onInitialize = I('function() { this.setValue(""); }'))),
                 
                 selectizeInput(
                   inputId = ns("twoPopVarUplSample2"),
-                  label   = strong("Column for Sample 2"),
+                  label   = strong("Choose a Column for Sample 2"),
                   choices = c(""),
                   options = list(placeholder = 'Select a column',
                                  onInitialize = I('function() { this.setValue(""); }')))
@@ -3024,7 +3024,7 @@ statInfrServer <- function(id) {
     onemeanupload_iv$add_rule("oneMeanUserData", ~ if(!(tolower(tools::file_ext(input$oneMeanUserData$name)) %in% c("csv", "txt", "xls", "xlsx"))) "Unsupported file format. Please upload a CSV, TXT, XLS, or XLSX file.")
     onemeanupload_iv$add_rule("oneMeanUserData", ~ if(is.null(OneMeanUploadData())) siUploadErrorMsg(input$oneMeanUserData))
     onemeanupload_iv$add_rule("oneMeanUserData", ~ if(nrow(OneMeanUploadData()) == 0) "File is empty")
-    onemeanupload_iv$add_rule("oneMeanUserData", ~ if(nrow(OneMeanUploadData()) < 2) "Samples must include at least two observations")
+    onemeanupload_iv$add_rule("oneMeanUserData", ~ if(nrow(OneMeanUploadData()) < 2) "Samples must include at least two numeric values.")
 
     # popuSD
     onemeansdknown_iv$add_rule("popuSD", sv_required())
@@ -3053,7 +3053,7 @@ statInfrServer <- function(id) {
     onemeanuploadvar_iv$add_rule("oneMeanVariable", ~ {
       if (!(input$oneMeanVariable %in% names(OneMeanUploadData()))) return(NULL)
       dat <- na.omit(unlist(OneMeanUploadData()[, input$oneMeanVariable]))
-      if (length(dat) < 2) "Samples must include at least two observations"
+      if (length(dat) < 2) "Samples must include at least two numeric values."
     })
     onemeanuploadvar_iv$add_rule("oneMeanVariable", ~ {
       if (!(input$oneMeanVariable %in% names(OneMeanUploadData()))) return(NULL)
@@ -3139,7 +3139,7 @@ statInfrServer <- function(id) {
     indmeansupload_iv$add_rule("indMeansUserData", ~ if(is.null(IndMeansUploadData())) siUploadErrorMsg(input$indMeansUserData))
     indmeansupload_iv$add_rule("indMeansUserData", ~ if(nrow(IndMeansUploadData()) == 0) "The uploaded file is empty.")
     indmeansupload_iv$add_rule("indMeansUserData", ~ if(ncol(IndMeansUploadData()) < 2) "File must contain at least 2 distinct samples to choose from for analysis.")
-    indmeansupload_iv$add_rule("indMeansUserData", ~ if(nrow(IndMeansUploadData()) < 3) "Samples must include at least two observations.")
+    indmeansupload_iv$add_rule("indMeansUserData", ~ if(nrow(IndMeansUploadData()) < 3) "Samples must include at least two numeric values.")
     
     indmeansuploadsd_iv$add_rule("popuSDUpload1", sv_required())
     indmeansuploadsd_iv$add_rule("popuSDUpload1", sv_gt(0))
@@ -3160,12 +3160,13 @@ statInfrServer <- function(id) {
         "Selected column contains non-numeric data."
       }
     })
+    
     indmeansuploadvar_iv$add_rule("indMeansUplSample1", ~ {
       d <- IndMeansUploadData()
       col <- input$indMeansUplSample1
       if (is.null(col) || col == "" || !(col %in% names(d))) return(NULL)
       s1 <- na.omit(unlist(d[, col]))
-      if (length(s1) < 2) "Sample 1 must have at least two observations"
+      if (length(s1) < 2) "Sample 1 must have at least two numeric values."
     })
     
     indmeansuploadvar_iv$add_rule("indMeansUplSample2", ~ {
@@ -3173,7 +3174,7 @@ statInfrServer <- function(id) {
       col <- input$indMeansUplSample2
       if (is.null(col) || col == "" || !(col %in% names(d))) return(NULL)
       s2 <- na.omit(unlist(d[, col]))
-      if (length(s2) < 2) "Sample 2 must have at least two observations"
+      if (length(s2) < 2) "Sample 2 must have at least two numeric values."
     })
     
     indmeansuploadvar_iv$add_rule("indMeansUplSample1", ~ {
@@ -3205,7 +3206,7 @@ statInfrServer <- function(id) {
     wilcoxonUpload_iv$add_rule("wilcoxonUpl", ~ if(is.null(WilcoxonUploadData())) siUploadErrorMsg(input$wilcoxonUpl))
     wilcoxonUpload_iv$add_rule("wilcoxonUpl", ~ if(nrow(WilcoxonUploadData()) == 0) "The uploaded file is empty.")
     wilcoxonUpload_iv$add_rule("wilcoxonUpl", ~ if(ncol(WilcoxonUploadData()) < 2) "File must contain at least 2 distinct samples to choose from for analysis.")
-    wilcoxonUpload_iv$add_rule("wilcoxonUpl", ~ if(nrow(WilcoxonUploadData()) < 3) "Samples must include at least two observations.")
+    wilcoxonUpload_iv$add_rule("wilcoxonUpl", ~ if(nrow(WilcoxonUploadData()) < 3) "Samples must include at least two numeric values.")
     wilcoxonraw_iv$add_rule("rankSumRaw1", sv_required())
     wilcoxonraw_iv$add_rule("rankSumRaw1", sv_regex("( )*^(-)?([0-9]+(\\.[0-9]+)?)([, \t\r\n]+(-)?[0-9]+(\\.[0-9]+)?)([, \t\r\n]+(-)?[0-9]+(\\.[0-9]+)?)+([ \r\n])*$",
                                                     "Data must be at least three numeric values separated by a comma, space, or tab (ie: 2,3,4)"))
@@ -3262,7 +3263,7 @@ statInfrServer <- function(id) {
     depmeansupload_iv$add_rule("depMeansUserData", ~ if(is.null(DepMeansUploadData())) siUploadErrorMsg(input$depMeansUserData))
     depmeansupload_iv$add_rule("depMeansUserData", ~ if(nrow(DepMeansUploadData()) == 0) "The uploaded file is empty.")
     depmeansupload_iv$add_rule("depMeansUserData", ~ if(ncol(DepMeansUploadData()) < 2) "File must contain at least 2 distinct 'Before' and 'After' sets of data to choose from for analysis.")
-    depmeansupload_iv$add_rule("depMeansUserData", ~ if(nrow(DepMeansUploadData()) < 4) "Samples must include at least three observations.")
+    depmeansupload_iv$add_rule("depMeansUserData", ~ if(nrow(DepMeansUploadData()) < 4) "Samples must include at least three numeric values.")
  
     depmeansuploadvars_iv$add_rule("depMeansUplSample1", sv_required())
     depmeansuploadvars_iv$add_rule("depMeansUplSample2", sv_required())
@@ -3284,14 +3285,14 @@ statInfrServer <- function(id) {
       col <- input$depMeansUplSample1
       if (col == "" || !(col %in% names(d))) return(NULL)
       if (length(na.omit(unlist(d[, col]))) < 3)
-        "First measurement must have at least three observations."
+        "First measurement must have at least three numeric values."
     })
     depmeansuploadvars_iv$add_rule("depMeansUplSample2", ~ {
       d <- DepMeansUploadData()
       col <- input$depMeansUplSample2
       if (col == "" || !(col %in% names(d))) return(NULL)
       if (length(na.omit(unlist(d[, col]))) < 3)
-        "Second measurement must have at least three observations."
+        "Second measurement must have at least three numeric values."
     })
     
     depmeansuploadvars_iv$add_rule("depMeansUplSample1", ~ {
@@ -3333,8 +3334,8 @@ statInfrServer <- function(id) {
     signedRankUpload_iv$add_rule("signedRankUpl", ~ if(!(tolower(tools::file_ext(input$signedRankUpl$name)) %in% c("csv", "txt", "xls", "xlsx"))) "Unsupported file format. Please upload a CSV, TXT, XLS, or XLSX file.")
     signedRankUpload_iv$add_rule("signedRankUpl", ~ if(is.null(signedRankUploadData())) siUploadErrorMsg(input$signedRankUpl))
     signedRankUpload_iv$add_rule("signedRankUpl", ~ if(nrow(signedRankUploadData()) == 0) "The uploaded file is empty.")
-    signedRankUpload_iv$add_rule("signedRankUpl", ~ if(ncol(signedRankUploadData()) < 2) "File must contain at least 2 distinct samples to choose from for analysis.")
-    signedRankUpload_iv$add_rule("signedRankUpl", ~ if(nrow(signedRankUploadData()) < 3) "Samples must include at least two observations.")
+    signedRankUpload_iv$add_rule("signedRankUpl", ~ if(ncol(signedRankUploadData()) < 2) "File must contain at least two distinct samples to choose from for analysis.")
+    signedRankUpload_iv$add_rule("signedRankUpl", ~ if(nrow(signedRankUploadData()) < 3) "Samples must include at least two numeric values.")
     signedRankRaw_iv$add_rule("signedRankRaw1", sv_required())
     signedRankRaw_iv$add_rule("signedRankRaw1", sv_regex("( )*^(-)?([0-9]+(\\.[0-9]+)?)([, \t\r\n]+(-)?[0-9]+(\\.[0-9]+)?)([, \t\r\n]+(-)?[0-9]+(\\.[0-9]+)?)+([ \r\n])*$",
                                                          "Data must be at least three numeric values separated by a comma, space, or tab (ie: 2,3,4)"))
@@ -3463,7 +3464,7 @@ statInfrServer <- function(id) {
     onesdupload_iv$add_rule("sdUserData", ~ if(!(tolower(tools::file_ext(input$sdUserData$name)) %in% c("csv", "txt", "xls", "xlsx"))) "Unsupported file format. Please upload a CSV, TXT, XLS, or XLSX file.")
     onesdupload_iv$add_rule("sdUserData", ~ if(is.null(SDUploadData())) siUploadErrorMsg(input$sdUserData))
     onesdupload_iv$add_rule("sdUserData", ~ if(nrow(SDUploadData()) == 0) "The uploaded file is empty.")
-    onesdupload_iv$add_rule("sdUserData", ~ if(nrow(SDUploadData()) < 3) "Samples must include at least three observations.")
+    onesdupload_iv$add_rule("sdUserData", ~ if(nrow(SDUploadData()) < 3) "Samples must include at least three numeric values.")
 
     onesduploadvar_iv$add_rule("sdVariable", sv_required())
     onesduploadvar_iv$add_rule("sdVariable", ~ {
@@ -3473,7 +3474,7 @@ statInfrServer <- function(id) {
     onesduploadvar_iv$add_rule("sdVariable", ~ {
       if (!isTruthy(input$sdVariable) || !(input$sdVariable %in% names(SDUploadData()))) return(NULL)
       dat <- na.omit(unlist(SDUploadData()[, input$sdVariable]))
-      if (length(dat) < 3) "Selected column must include at least three observations."
+      if (length(dat) < 3) "Selected column must include at least three numeric values."
     })
 
     oneSDht_iv$add_rule("hypStdDeviation", sv_required())
@@ -3624,7 +3625,7 @@ statInfrServer <- function(id) {
       col <- input$twoPopVarUplSample1
       if (is.null(col) || col == "" || !(col %in% names(d))) return(NULL)
       s1 <- na.omit(unlist(d[, col]))
-      if (length(s1) < 3) "Sample 1 must have at least three observations"
+      if (length(s1) < 3) "Sample 1 must have at least three numeric values"
     })
     
     twopopvaruploadvars_iv$add_rule("twoPopVarUplSample2", ~ {
@@ -3632,7 +3633,7 @@ statInfrServer <- function(id) {
       col <- input$twoPopVarUplSample2
       if (is.null(col) || col == "" || !(col %in% names(d))) return(NULL)
       s2 <- na.omit(unlist(d[, col]))
-      if (length(s2) < 3) "Sample 2 must have at least three observations"
+      if (length(s2) < 3) "Sample 2 must have at least three numeric values"
     })
     
     twopopvaruploadvars_iv$add_rule("twoPopVarUplSample1", ~ {
@@ -3670,12 +3671,12 @@ statInfrServer <- function(id) {
     onepropht_iv$add_rule("hypProportion", sv_gt(0))
     onepropht_iv$add_rule("hypProportion", sv_lt(1))
     
-    # shared KW and ANOVA upload widget 
+    # shared Kruskal-Wallis Test and One-way ANOVA upload widget 
     multipleupload_iv$add_rule("multipleUserData", sv_required())
     multipleupload_iv$add_rule("multipleUserData", ~ if(is.null(fileInputs$multipleStatus) || fileInputs$multipleStatus == 'reset') "Required")
     multipleupload_iv$add_rule("multipleUserData", ~ if(!(tolower(tools::file_ext(input$multipleUserData$name)) %in% c("csv", "txt", "xls", "xlsx"))) "Unsupported file format. Please upload a CSV, TXT, XLS, or XLSX file.")
     multipleupload_iv$add_rule("multipleUserData", ~ if(is.null(multipleUploadData())) siUploadErrorMsg(input$multipleUserData))
-    multipleupload_iv$add_rule("multipleUserData", ~ if(ncol(multipleUploadData()) < 2) "Data must include at least two columns")
+    multipleupload_iv$add_rule("multipleUserData", ~ if(ncol(multipleUploadData()) < 2) "Data must include at least two numeric values.")
     # anovaupload_iv$add_rule("anovaUserData", ~ if(nrow(anovaUploadData()) < 2) "")
     
     # One-way ANOVA
@@ -7379,13 +7380,13 @@ statInfrServer <- function(id) {
         
         validate(
           need(nrow(OneMeanUploadData()) != 0, "The uploaded file is empty."),
-          need(nrow(OneMeanUploadData()) >= 2, "Samples must include at least two observations."),
+          need(nrow(OneMeanUploadData()) >= 2, "Samples must include at least two numeric values."),
           errorClass = "myClass")
       }
       
       if(!onemeanuploadvar_iv$is_valid()) {
         validate(
-          need(isTruthy(input$oneMeanVariable), "Please select a column for analysis."),
+          need(isTruthy(input$oneMeanVariable), "Please select a variable."),
           errorClass = "myClass")
         
         if(input$oneMeanVariable %in% names(OneMeanUploadData())) {
@@ -7398,7 +7399,7 @@ statInfrServer <- function(id) {
             ),
             need(
               length(dat) >= 2,
-              "Samples must include at least two observations."
+              "Samples must include at least two numeric values."
             ),
             need(
               !(input$sigmaKnownUpload == "Unknown" && input$inferenceType == 'Hypothesis Testing' && 
@@ -7450,13 +7451,13 @@ statInfrServer <- function(id) {
         
         validate(
           need(nrow(SDUploadData()) > 0, "The uploaded file is empty."),
-          need(nrow(SDUploadData()) >= 3, "Samples must include at least three observations."),
+          need(nrow(SDUploadData()) >= 3, "Samples must include at least three numeric values."),
           errorClass = "myClass")
       }
 
       if(!onesduploadvar_iv$is_valid()) {
         validate(
-          need(isTruthy(input$sdVariable), "Please select a column for analysis."),
+          need(isTruthy(input$sdVariable), "Please select a variable."),
           need(
             !isTruthy(input$sdVariable) ||
               !checkNumeric(SDUploadData(), input$sdVariable),
@@ -7465,7 +7466,7 @@ statInfrServer <- function(id) {
           need(
             !isTruthy(input$sdVariable) ||
               length(na.omit(unlist(SDUploadData()[, input$sdVariable]))) >= 3,
-            "Selected column must include at least three observations."
+            "Selected column must include at least three numeric values."
           ),
           errorClass = "myClass")
       }
@@ -7582,7 +7583,7 @@ statInfrServer <- function(id) {
         validate(
           need(nrow(IndMeansUploadData()) != 0, "The uploaded file is empty."),
           need(ncol(IndMeansUploadData()) > 1, "File must contain at least two distinct samples to choose from for analysis."),
-          need(nrow(IndMeansUploadData()) > 2, "Samples must include at least two observations."),
+          need(nrow(IndMeansUploadData()) > 2, "Samples must include at least two numeric values."),
           errorClass = "myClass")
       }
       
@@ -7602,13 +7603,13 @@ statInfrServer <- function(id) {
 
         sample1Data <- na.omit(unlist(IndMeansUploadData()[, input$indMeansUplSample1]))
         validate(
-          need(length(sample1Data) > 1, "Sample 1 must have at least two observations."),
+          need(length(sample1Data) > 1, "Sample 1 must have at least two numeric values."),
           errorClass = "myClass"
         )
 
         sample2Data <- na.omit(unlist(IndMeansUploadData()[, input$indMeansUplSample2]))
         validate(
-          need(length(sample2Data) > 1, "Sample 2 must have at least two observations."),
+          need(length(sample2Data) > 1, "Sample 2 must have at least two numeric values."),
           errorClass = "myClass"
         )
         
@@ -7671,7 +7672,7 @@ statInfrServer <- function(id) {
         validate(
           need(nrow(WilcoxonUploadData()) > 0, "The uploaded file is empty."),
           need(ncol(WilcoxonUploadData()) >= 2, "File must contain at least 2 distinct sample 1 and sample 2 sets of data to choose from for analysis."),
-          need(nrow(WilcoxonUploadData()) >= 3, "Samples must include at least three observations."),
+          need(nrow(WilcoxonUploadData()) >= 3, "Samples must include at least three numeric values."),
           errorClass = "myClass")
       }
       
@@ -7727,7 +7728,7 @@ statInfrServer <- function(id) {
         validate(
           need(nrow(signedRankUploadData()) > 0, "The uploaded file is empty."),
           need(ncol(signedRankUploadData()) >= 2, "File must contain at least 2 distinct sample 1 and sample 2 sets of data to choose from for analysis."),
-          need(nrow(signedRankUploadData()) >= 3, "Samples must include at least three observations."),
+          need(nrow(signedRankUploadData()) >= 3, "Samples must include at least three numeric values."),
           errorClass = "myClass")
       }
       
@@ -7816,7 +7817,7 @@ statInfrServer <- function(id) {
         validate(
           need(nrow(DepMeansUploadData()) > 0, "The uploaded file is empty."),
           need(ncol(DepMeansUploadData()) >= 2, "File must contain at least two distinct 'Before' and 'After' sets of data to choose from for analysis."),
-          need(nrow(DepMeansUploadData()) >= 3, "Samples must include at least three observations."),
+          need(nrow(DepMeansUploadData()) >= 3, "Samples must include at least three numeric values."),
           errorClass = "myClass")
       }
       
@@ -7842,8 +7843,8 @@ statInfrServer <- function(id) {
         sample1 <- na.omit(unlist(DepMeansUploadData()[, input$depMeansUplSample1]))
         sample2 <- na.omit(unlist(DepMeansUploadData()[, input$depMeansUplSample2]))
         validate(
-          need(length(sample1) > 2, "Sample 1 must have at least three observations."),
-          need(length(sample2) > 2, "Sample 2 must have at least three observations."),
+          need(length(sample1) > 2, "Sample 1 must have at least three numeric values."),
+          need(length(sample2) > 2, "Sample 2 must have at least three numeric values."),
           errorClass = "myClass"
         )
         
@@ -8019,7 +8020,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         validate(
           need(nrow(TwoPopVarUploadData()) != 0, "The uploaded file is empty."),
           need(ncol(TwoPopVarUploadData()) > 1, "File must contain at least two distinct samples to choose from for analysis."),
-          need(nrow(TwoPopVarUploadData()) > 2, "Samples must include at least three observations."),
+          need(nrow(TwoPopVarUploadData()) > 2, "Samples must include at least three numeric values."),
           errorClass = "myClass")
       }
       
@@ -8039,14 +8040,14 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         
         sample1Data <- na.omit(unlist(TwoPopVarUploadData()[, input$twoPopVarUplSample1]))
         validate(
-          need(length(sample1Data) > 2, "Sample 1 must have at least three observations."),
+          need(length(sample1Data) > 2, "Sample 1 must have at least three numeric values."),
           need(sd(sample1Data) > 0, "Sample 1 standard deviation must be greater than zero."),
           errorClass = "myClass"
         )
         
         sample2Data <- na.omit(unlist(TwoPopVarUploadData()[, input$twoPopVarUplSample2]))
         validate(
-          need(length(sample2Data) > 2, "Sample 2 must have at least three observations."),
+          need(length(sample2Data) > 2, "Sample 2 must have at least three numeric values."),
           need(sd(sample2Data) > 0, "Sample 2 standard deviation must be greater than zero."),
           errorClass = "myClass"
         )
@@ -8455,9 +8456,9 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       ## Input validation
       if (isTRUE(input$sdDataAvailability == 'Upload Data')) {
         req(onesdupload_iv$is_valid())
-        validate(need(isTruthy(input$sdVariable), "Please select a column for analysis."), errorClass = "myClass")
+        validate(need(isTruthy(input$sdVariable), "Please select a variable."), errorClass = "myClass")
         sampleDataSD <- na.omit(unlist(SDUploadData()[, input$sdVariable]))
-        validate(need(length(sampleDataSD) >= 3, "Selected column must include at least three values."), errorClass = "myClass")
+        validate(need(length(sampleDataSD) >= 3, "Selected column must include at least three numeric values."), errorClass = "myClass")
       } else if (isTRUE(input$sdDataAvailability == 'Enter Raw Data')) {
         req(oneSDRaw_iv$is_valid())
       } else {
@@ -8785,9 +8786,9 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
 
       if (isTRUE(input$sdDataAvailability == 'Upload Data')) {
         req(onesdupload_iv$is_valid())
-        validate(need(isTruthy(input$sdVariable), "Please select a column for analysis."), errorClass = "myClass")
+        validate(need(isTruthy(input$sdVariable), "Please select a variable."), errorClass = "myClass")
         sampleDataSD <- na.omit(unlist(SDUploadData()[, input$sdVariable]))
-        validate(need(length(sampleDataSD) >= 3, "Selected column must include at least three values."), errorClass = "myClass")
+        validate(need(length(sampleDataSD) >= 3, "Selected column must include at least three numeric values."), errorClass = "myClass")
       } else if (isTRUE(input$sdDataAvailability == 'Enter Raw Data')) {
         req(oneSDRaw_iv$is_valid())
       } else {
