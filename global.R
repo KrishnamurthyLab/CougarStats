@@ -11,8 +11,8 @@
 ## Packages the app calls as pkg::fun() (DescTools, GGally, ggpubr, haven, olsrr
 ## and others) are loaded on first use; they stay installed by the Dockerfile.
 library(bslib)
-library(DescTools) # Added Oct 15, 2026
-library(sur) # Added Oct 15, 2026
+library(DescTools)
+library(sur)
 library(dplyr)
 library(DT)
 library(generics)
@@ -29,9 +29,9 @@ library(shinyjs)
 library(shinyMatrix)
 library(shinyvalidate)
 library(shinyWidgets)
-## sortable is not attached: its only user, the drag-and-drop label-encoding
-## order in Regression and Correlation, calls sortable::rank_list(). It stays
-## in the Dockerfile.
+## sortable is not attached: its users (label-encoding order in the Regression and
+## Correlation module, category order in the Descriptive Statistics module)
+## call sortable::rank_list(). It stays in the Dockerfile.
 library(thematic)
 library(tibble)
 
@@ -58,6 +58,9 @@ options(shiny.mathjax.url = "https://mathjax.rstudio.com/2.7.9/MathJax.js")
 
 options(scipen = 999) # options(scipen = 0)
 ## options(shiny.reactlog = TRUE)
+
+## Lets sortable work inside Shiny modules (affects every rank_list in the app)
+sortable::enable_modules()
 
 ## How many digits to round Critical Values
 cvDigits <- 3
