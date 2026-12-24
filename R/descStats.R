@@ -80,16 +80,24 @@ descStatsUI <- function(id) {
                                     onInitialize = I('function() { this.setValue(""); }')
                                     )
                     ),
-                  textOutput(ns("dsVarTypeNote"))
+                  
+                  textOutput(ns("dsVarTypeNote"), container = tags$strong)
                 )
               ),
             ),
+            
             br(),
+            
+            conditionalPanel(
+              ns = ns,
+              condition = "output.dsShowMenus != true",
+              helpText("Statistics and graph options appear after you choose a variable.")
+            ),
             
             # ---- Menus for numeric data ----
             conditionalPanel(
               ns = ns,
-              condition = "!(input.dataInput == 'Upload Data' && output.dsVarType == 'categorical')",
+              condition = "output.dsShowMenus == true && !(input.dataInput == 'Upload Data' && output.dsVarType == 'categorical')",
               
               shinyWidgets::pickerInput(
                 inputId  = ns("dsTableFilters"),
@@ -132,7 +140,7 @@ descStatsUI <- function(id) {
             # ---- Menus for categorical data ----
             conditionalPanel(
               ns = ns,
-              condition = "input.dataInput == 'Upload Data' && output.dsVarType == 'categorical'",
+              condition = "output.dsShowMenus == true && input.dataInput == 'Upload Data' && output.dsVarType == 'categorical'",
               
               shinyWidgets::pickerInput(
                 inputId  = ns("dsCatStats"),
@@ -209,6 +217,7 @@ descStatsUI <- function(id) {
 
                     uiOutput(ns("dsTableWrap"))
                   ),
+                  
                   br(),
                     
                   conditionalPanel(
@@ -233,7 +242,7 @@ descStatsUI <- function(id) {
                       "Joanes and Gill (1998)",
                       target = "_blank"
                     ),
-                    ". Different methods may produce slightly different values."
+                    ". Different methods may produce slightly different values. Standard errors are exact under the assumption of normality."
                     )
                   )
               ),
@@ -291,7 +300,7 @@ descStatsUI <- function(id) {
                       
                       titlePanel(tags$u("Interquartile Range")),
                       br(),
-                      uiOutput(ns("dsIQRCalc")),
+                      uiOutput(ns("dsIQRCalc"))
                     ), # column
                    ), # fluidRow
                   ),
@@ -318,11 +327,11 @@ descStatsUI <- function(id) {
                             title    = "Boxplot"),
                       
                           plotOutput(ns("dsBoxplot"), height = "400px", width = "auto"),
+                          # If you also want the graph smaller on screen, add width = "85%"
                           br(),
                           boxplotDisclaimer,
                           br(),
-                          hr(),
-                          br()
+                          hr()
                         ), # Boxplot
                     
                         conditionalPanel(
@@ -336,19 +345,29 @@ descStatsUI <- function(id) {
                             plotType = "Histogram",
                             title = "Histogram",
                             ylab = "Frequency"),
-                          plotOutput(ns("dsHistogram"), height = "400px", width = "auto"),
+                          plotOutput(ns("dsHistogram"), height = "400px"),
+                          # If you also want the graph smaller on screen, add width = "85%"
                           br(),
-                          hr(),
-                          br()
+                          hr()
                         ) # Histogram
                       ), # numeric graphs
               
                       conditionalPanel(
                         ns = ns,
                         condition = "input.dataInput == 'Upload Data' && output.dsVarType == 'categorical'",
+                        
+                        # The followinf code scales the whole image to fit the page, keeping its proportions.
+                        tags$style(HTML(
+                          "@media print {
+                           .shiny-plot-output { height: auto !important; }
+                           .shiny-plot-output img { width: 100% !important; height: auto !important; }
+                         }")),
+                        
                         h3("Bar Graph"),
+                        
                         radioButtons(ns("dsBarScale"), label = NULL,
                             choices = c("Frequency", "Percent"), inline = TRUE),
+                        
                         plotOutput(ns("dsBarGraph"), height = "400px")
                       ) # categorical graphs
                   ), # Graphs tabPanel
@@ -360,7 +379,7 @@ descStatsUI <- function(id) {
                 uiOutput(ns("renderDSData"))
               ) # tabPanel
             ) # navbarPage
-          )
+          ) # div
         ) # descriptiveStatsMP
       ) # mainPanel
     ) # sidebarLayout
@@ -592,7 +611,7 @@ descStatsServer <- function(id) {
       } else {
         # Use e1071::skewness to specify the package
         sampSkewness <- round(e1071::skewness(dat, type = 2), 4)
-        sampSESkewness <- round(sur::se.skew(dat), 4)
+        sampSESkewness <- round(sur::se.skew(dat), 4) # Exact under normality
         sampSkewnessRatio <- round(sampSkewness/sampSESkewness, 4)
       }
       if(sampSize < 4){
@@ -603,7 +622,8 @@ descStatsServer <- function(id) {
       } else {
         # Use e1071::kurtosis to specify the package
         sampKurtosis <- round(e1071::kurtosis(dat, type = 2), 4)
-        sampSEKurtosis <- round(sqrt(24 / sampSize), 4)
+        sampSEKurtosis <- round(sqrt(24 * sampSize * (sampSize - 1)^2 / ((sampSize - 3) * (sampSize - 2) * (sampSize + 3) * (sampSize + 5))), 4) # Exact under normality
+        # sampSEKurtosis <- round(sqrt(24 / sampSize), 4) # Large-sample approximation
         sampKurtosisRatio <- round(sampKurtosis/sampSEKurtosis, 4)
       }
       
@@ -818,9 +838,20 @@ descStatsServer <- function(id) {
     })
     
     output$dsVarType <- reactive(dsVarType())
+    
     outputOptions(output, "dsVarType", suspendWhenHidden = FALSE)
+    
     output$dsVarTypeNote <- renderText(
       paste("Variable type:", tools::toTitleCase(dsVarType())))
+    
+    output$dsShowMenus <- reactive({
+      input$dataInput == "Enter Raw Data" ||
+        (identical(fileInputs$dsStatus, "uploaded") &&
+           dsupload_iv$is_valid() &&
+           isTruthy(input$dsUploadVars))
+    })
+    
+    outputOptions(output, "dsShowMenus", suspendWhenHidden = FALSE)
     
     # --------------------------------------------------------------------- #
     ### Observers ----
