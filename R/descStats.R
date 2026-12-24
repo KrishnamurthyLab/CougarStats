@@ -97,7 +97,7 @@ descStatsUI <- function(id) {
             # ---- Menus for numeric data ----
             conditionalPanel(
               ns = ns,
-              condition = "output.dsShowMenus == true && !(input.dataInput == 'Upload Data' && output.dsVarType == 'categorical')",
+              condition = "output.dsShowMenus == true && (input.dataInput == 'Enter Raw Data' || output.dsVarType == 'numeric')",
               
               shinyWidgets::pickerInput(
                 inputId  = ns("dsTableFilters"),
@@ -159,6 +159,10 @@ descStatsUI <- function(id) {
                   selectedTextFormat = 'count',
                   style = "btn-outline-primary"),
                 multiple = TRUE),
+              
+              uiOutput(ns("dsCatOrderUI")),
+              checkboxInput(ns("dsOrdinal"), "Ordered categories (show cumulative)", FALSE),
+              
               br(),
               
               shinyWidgets::pickerInput(
@@ -356,7 +360,7 @@ descStatsUI <- function(id) {
                         ns = ns,
                         condition = "input.dataInput == 'Upload Data' && output.dsVarType == 'categorical'",
                         
-                        # The followinf code scales the whole image to fit the page, keeping its proportions.
+                        # The following code scales the whole image to fit the page, keeping its proportions.
                         tags$style(HTML(
                           "@media print {
                            .shiny-plot-output { height: auto !important; }
@@ -1370,9 +1374,32 @@ descStatsServer <- function(id) {
       )
     })
     
-    output$dsFreqTable <- renderTable({
+    catLevels <- function(x) {
+      if (is.factor(x)) levels(droplevels(x)) else sort(unique(as.character(x[!is.na(x)])))
+    }
+    
+    output$dsCatOrderUI <- renderUI({
+      req(dsVarType() == "categorical")
+      x <- as.data.frame(dsUploadData())[[input$dsUploadVars]]
+      sortable::rank_list(text = "Category Order (drag to rearrange)",
+                          labels = catLevels(x),
+                          input_id = session$ns("dsCatOrder"))
+    })
+    outputOptions(output, "dsCatOrderUI", suspendWhenHidden = FALSE)
+    
+    dsCatFactor <- reactive({
       x <- dsCatCalc()
       req(x)
+      lev <- catLevels(x)
+      if (setequal(input$dsCatOrder, lev)) lev <- input$dsCatOrder
+      factor(as.character(x), levels = lev)
+    })
+    
+    observeEvent(input$dsUploadVars,
+                 updateCheckboxInput(session, "dsOrdinal", value = FALSE))
+    
+    output$dsFreqTable <- renderTable({
+      x <- dsCatFactor()
       cols <- intersect(c("Frequency", "Relative Frequency", "Percent"), input$dsCatStats)
       validate(need(length(cols) > 0,
                     "Select one or more Frequency Table items from the Statistics menu."))
@@ -1388,12 +1415,18 @@ descStatsServer <- function(id) {
         Percent              = sprintf("%.2f", c(100 * freq / n, 100)),
         check.names = FALSE
       )
+      
+      if (isTRUE(input$dsOrdinal)) {
+        tab$`Cumulative Frequency` <- c(sprintf("%d", as.integer(cumsum(freq))), "")
+        tab$`Cumulative Percent`   <- c(sprintf("%.2f", 100 * cumsum(freq) / n), "")
+        cols <- c(cols, "Cumulative Frequency", "Cumulative Percent")
+      }
+
       tab[, c("Category", cols), drop = FALSE]
     }, striped = TRUE, bordered = TRUE, hover = TRUE, align = "c")
     
     output$dsCatSummary <- renderTable({
-      x <- dsCatCalc()
-      req(x)
+      x <- dsCatFactor()
       
       counts <- table(x)                 # missing values are excluded
       n      <- sum(counts)
@@ -1418,8 +1451,7 @@ descStatsServer <- function(id) {
     }, striped = TRUE, bordered = TRUE, hover = TRUE, align = "lc")
     
     output$dsBarGraph <- renderPlot({
-      x <- dsCatCalc()
-      req(x)
+      x <- dsCatFactor()
       
       counts <- table(x)
       df <- data.frame(Category = factor(names(counts), levels = names(counts)),
@@ -1604,6 +1636,7 @@ descStatsServer <- function(id) {
       dsReset(TRUE)
       dsTableDf(NULL)
       dsCalc(NULL)
+      dsCatCalc(NULL)
       dsCalcError(NULL)
       hideResultTabs()
 
