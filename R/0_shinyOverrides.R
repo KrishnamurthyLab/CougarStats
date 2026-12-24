@@ -142,6 +142,13 @@ conditionalPanel <- function(condition, ..., ns = NS(NULL)) {
 ## MathJax.js has run queues its own scoped typeset, which waits for MathJax's
 ## startup to finish. Checked with MathJax served normally and with every
 ## MathJax file held back 5 s: no TeX is left untypeset in any module.
+##
+## www/mathjaxRecovery.js is loaded just before MathJax.js. MathJax 2 never
+## retries a file that fails to load from the CDN, and one failed file (the
+## output code, say) leaves every expression on the page showing
+## "[Math Processing Error]" until the page is reloaded. That script retries the
+## failed file, or starts MathJax again, and typesets the page again; it does
+## nothing unless a MathJax file fails to load.
 .csMathJax <- new.env(parent = emptyenv())
 .csMathJax$n <- 0L
 .csMathJax$token <- format(as.hexmode(floor(as.numeric(Sys.time()) * 1000) %% 16^7))
@@ -154,7 +161,11 @@ withMathJax <- function(...) {
   id <- paste0("cs-mathjax-", .csMathJax$token, "-", .csMathJax$n)
 
   tagList(
-    tags$head(singleton(tags$script(src = path, type = "text/javascript", async = NA))),
+    tags$head(singleton(tagList(
+      tags$script(src = "mathjaxRecovery.js", type = "text/javascript"),
+      tags$script(src = path, type = "text/javascript", async = NA,
+                  onerror = "window.csMathJaxFailed&&csMathJaxFailed()")
+    ))),
     ...,
     tags$script(id = id, HTML(sprintf(
       paste0("(function(){var s=document.getElementById('%s');",
