@@ -14,30 +14,15 @@ The name _CougarStats_ is inspired by Mount Royal University's athletics mascot,
 
 <!-- Alternatively you can send a pull request to download all the files in this repository and run the app by loading `global.R`, `ui.R`, and `server.R` and clicking `Run App`. Note that the ``CougarStats`` project is not on CRAN, just on github.
 
-CougarStats has also been Dockerized. You can pull the Docker image <a href="https://hub.docker.com/repository/docker/mmyer/cougarstats/general">here</a> by running:
-
-    docker pull mmyer/cougarstats:latest
-
-then start the container:
-
-    docker run -dp 127.0.0.1:3838:3838 mmyer/cougarstats
-
-and navigate to 127.0.0.1:3838 using a browser of your choice to access a copy of CougarStats running locally on your machine.
-
-Read more about [Getting Started with Docker](https://www.docker.com/get-started/).  
-
 ### Deployment notes
 
-- The app runs as one single-threaded R process (`shiny::runApp`). All sessions share it, so a long computation in one session delays everyone else, and a crash ends every session.
-- Production runs on DigitalOcean App Platform with 1 shared vCPU and 2 GB RAM. To test a build under the same limits, run `docker run -d --restart unless-stopped --cpus 1 --memory 2g -p 3838:3838 <image>`. The image has a `HEALTHCHECK` on `/`.
-- The app idles at about 370 MB, and the largest Random Forest allowed (`RF_MAX_TRAIN_TREES` in `R/randomForest.R`) peaked at 0.9 GB in a 1 vCPU / 2 GB test container, so it fits. A container that runs out of memory is killed, which ends every session, so raise that limit only together with a bigger instance.
-- To stop one user's computation from blocking the others, run more than one replica of the container behind a proxy with sticky sessions (websocket support and a long read timeout), so each user stays on the same R process.
+- Production runs on IONOS VPS+ with 4 shared vCPU and 8 GB RAM. 
 - The base image is pinned to the tested R version (`rocker/shiny:4.6.1`). Change it deliberately when upgrading R.   -->
 
 ## Key features
 
 - Calculate the descriptive statistics (ex. mean, median, mode, quartiles, IQR, standard deviation, check for potential outliers etc.)
-- Construct a Boxplot, Histogram, and Scatterplot
+- Construct a Boxplot, Histogram, Bar Graph and Scatterplot
 - Calculate the marginal, joint, union, and conditional probabilities for a contingency table 
 - Calculate exact and cumulative probabilities for Binomial, Poisson, Hypergeometric and Negative Binomial distributions
 - Calculate cumulative probability and quantiles for Normal distribution
@@ -65,6 +50,12 @@ Read more about [Getting Started with Docker](https://www.docker.com/get-started
 - Multiple Linear Regression
 - Binary Logistic Regression
 - Machine Learning
+     - Principal Component Analysis
+     - k-Nearest Neighbors
+     - Linear Discriminant Analysis
+     - Decision Trees (CART)
+     - Random Forest
+     - Gradient Boosting (XGBoost)
 
 ## Who is _CougarStats_ for?
 
@@ -77,15 +68,12 @@ Read more about [Getting Started with Docker](https://www.docker.com/get-started
 
 ### Current project members
 - [Jacie Bennett](https://github.com/jacie-b): Senior Developer
-- Bryce Carson: Senior Developer
-- Murad Ahmed: Senior Developer
 - Kai Agoto: Senior Developer
-- Darren Law Yan Lun: Senior Developer
 
 ### Citation
-- Krishnamurthy, A., et al. (2026). _CougarStats_: An R Shiny app for statistical data analysis [Web application]. https://www.cougarstats.ca/
+- Krishnamurthy, A., et al. (2027). _CougarStats_: An R Shiny app for statistical data analysis [Web application]. https://www.cougarstats.ca/
 
-## Acknowledgements
+<!-- ## Acknowledgements
 | Funding Agency / Coursework | Recipient | Date(s) |
 |--------|--------|--------|
 | Alberta Innovates Summer Research Studentships | Kai Agoto | May 2026 through August 2026 |
@@ -98,4 +86,4 @@ Read more about [Getting Started with Docker](https://www.docker.com/get-started
 | Provost's Teaching and Learning Enhancement Grant (TLEG) | Bryce Carson | November 2024 through January 2025 |
 | Provost's Teaching and Learning Enhancement Grant (TLEG) | Michael Myer | September 2023 through April 2024 |
 | Faculty of Science and Technology (FST) Student Research Award | Michael Myer | June through August 2023 |
-| COMP 5690: Senior Computer Science Project | Crystal Wai | September through December 2022 |
+| COMP 5690: Senior Computer Science Project | Crystal Wai | September through December 2022 |    -->
