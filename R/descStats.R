@@ -286,6 +286,10 @@ descStatsUI <- function(id) {
                       br(),
                       uiOutput(ns("dsMeanCalc")),
 
+                      titlePanel(tags$u("Sample Variance")),
+                      br(),
+                      uiOutput(ns("dsVarCalc")),
+                      
                       titlePanel(tags$u("Sample Standard Deviation")),
                       br(),
                       uiOutput(ns("dsSDCalc")),
@@ -304,7 +308,20 @@ descStatsUI <- function(id) {
                       
                       titlePanel(tags$u("Interquartile Range")),
                       br(),
-                      uiOutput(ns("dsIQRCalc"))
+                      uiOutput(ns("dsIQRCalc")),
+                      
+                      uiOutput(ns("dsIQRCalc")),
+                      
+                      titlePanel(tags$u("Skewness")),
+                      br(),
+                      uiOutput(ns("dsSkewCalc")),
+                      
+                      uiOutput(ns("dsSkewCalc")),
+                      
+                      titlePanel(tags$u("Standard Error of Skewness")),
+                      br(),
+                      uiOutput(ns("dsSESkewCalc"))
+                      
                     ), # column
                    ), # fluidRow
                   ),
@@ -608,21 +625,20 @@ descStatsServer <- function(id) {
       }
       
       if(sampSize < 3){
-        # Use e1071::skewness to specify the package
-        sampSkewness <- round(e1071::skewness(dat, type = 1), 4)
-        sampSESkewness <- "Not enough data points in the dataset."
-        sampSkewnessRatio <- "Not enough data points in the dataset."
+        sampSkewness <- "Skewness requires at least 3 observations."
+        sampSESkewness <- "Skewness requires at least 3 observations."
+        sampSkewnessRatio <- "Skewness requires at least 3 observations."
       } else {
         # Use e1071::skewness to specify the package
         sampSkewness <- round(e1071::skewness(dat, type = 2), 4)
         sampSESkewness <- round(sur::se.skew(dat), 4) # Exact under normality
         sampSkewnessRatio <- round(sampSkewness/sampSESkewness, 4)
       }
+      
       if(sampSize < 4){
-        # Use e1071::kurtosis to specify the package
-        sampKurtosis <- round(e1071::kurtosis(dat, type = 1), 4)
-        sampSEKurtosis <- "Not enough data points in the dataset."
-        sampKurtosisRatio <- "Not enough data points in the dataset."
+        sampKurtosis <- "Kurtosis requires at least 4 observations."
+        sampSEKurtosis <- "Kurtosis requires at least 4 observations."
+        sampKurtosisRatio <- "Kurtosis requires at least 4 observations."
       } else {
         # Use e1071::kurtosis to specify the package
         sampKurtosis <- round(e1071::kurtosis(dat, type = 2), 4)
@@ -631,14 +647,18 @@ descStatsServer <- function(id) {
         sampKurtosisRatio <- round(sampKurtosis/sampSEKurtosis, 4)
       }
       
-      if(is.nan(sampSkewness)) {
-        sampSkewness <- "Not enough variability or data points in the dataset."
-        sampSkewnessRatio <- "Not enough variability or data points in the dataset."
+      # With no variability, skewness is undefined, so its SE and ratio aren't reported
+      if (sampSize >= 3 && diff(range(dat)) == 0) {
+        sampSkewness      <- "Undefined because all values are equal."
+        sampSESkewness    <- "Undefined because all values are equal."
+        sampSkewnessRatio <- "Undefined because all values are equal."
       }
       
-      if(is.nan(sampKurtosis)) {
-        sampKurtosis <- "Not enough variability or data points in the dataset."
-        sampKurtosisRatio <- "Not enough variability or data points in the dataset."
+      # With no variability, kurtosis is undefined, so its SE and ratio aren't reported
+      if (sampSize >= 4 && diff(range(dat)) == 0) {
+        sampKurtosis      <- "Undefined because all values are equal."
+        sampSEKurtosis    <- "Undefined because all values are equal."
+        sampKurtosisRatio <- "Undefined because all values are equal."
       }
       
       format4 <- function(x) {
@@ -1212,6 +1232,24 @@ descStatsServer <- function(id) {
       )
     })
     
+    output$dsVarCalc <- renderUI({
+      calc <- getCalc()
+      df   <- calc$df
+      n    <- round(as.numeric(df['Observations', 3]), 4)
+      
+      withMathJax(
+        sprintf("\\( s^{2} = \\dfrac{\\sum x^{2} - \\dfrac{(\\sum x)^{2}}{n} }{n - 1} \\)"),
+        sprintf("\\( = \\dfrac{%s - \\dfrac{(%s)^{2}}{%s} }{%s - 1} = %s \\)",
+                round(as.numeric(calc$sumX2), 4),
+                round(as.numeric(calc$sumX), 4),
+                n,
+                n,
+                round(as.numeric(df['Sample Variance', 3]), 4)),
+        br(),
+        br()
+      )
+    })
+    
     output$dsSDCalc <- renderUI({
       calc <- getCalc()
       df   <- calc$df
@@ -1228,23 +1266,7 @@ descStatsServer <- function(id) {
         br()
       )
     })
-    
-    output$dsIQRCalc <- renderUI({
-      df <- getCalc()$df
-      
-      div(style = "margin: 20px 0;",
-          withMathJax(
-            sprintf("\\( IQR = Q_{3} - Q_{1} \\)"),
-            sprintf("\\( = %s - (%s) = %s \\)",
-                    round(as.numeric(df['Third Quartile (Q3)', 3]), 4),
-                    round(as.numeric(df['First Quartile (Q1)', 3]), 4),
-                    round(as.numeric(df['IQR', 3]), 4)),
-            br(),
-            br()
-          )
-      )
-    })
-    
+
     output$dsRangeCal <- renderUI({
       df <- getCalc()$df
       
@@ -1298,6 +1320,77 @@ descStatsServer <- function(id) {
           )
       )
     })
+    
+    output$dsIQRCalc <- renderUI({
+      df <- getCalc()$df
+      
+      div(style = "margin: 20px 0;",
+          withMathJax(
+            sprintf("\\( IQR = Q_{3} - Q_{1} \\)"),
+            sprintf("\\( = %s - (%s) = %s \\)",
+                    round(as.numeric(df['Third Quartile (Q3)', 3]), 4),
+                    round(as.numeric(df['First Quartile (Q1)', 3]), 4),
+                    round(as.numeric(df['IQR', 3]), 4)),
+            br(),
+            br()
+          )
+      )
+    })
+    
+    output$dsSkewCalc <- renderUI({
+      dat <- getCalc()$dat
+      n   <- length(dat)
+      
+      # Type 2 has (n - 2) in the denominator, so n must be at least 3
+      if (n < 3) {
+        return(p("Not enough data points in the dataset."))
+      }
+      
+      # With no variability, s = 0, skewness is undefined
+      if (diff(range(dat)) == 0) {
+        return(p("Undefined because all values are equal."))
+      }
+      
+      dev <- dat - mean(dat)
+      num <- function(v) as.character(signif(v, 7))
+      
+      withMathJax(
+        "\\( G_{1} = \\dfrac{n}{(n-1)(n-2)} \\cdot \\dfrac{\\sum (x - \\bar{x})^{3}}{s^{3}} \\)",
+        sprintf(
+          "\\( = \\dfrac{%d}{(%d-1)(%d-2)} \\cdot \\dfrac{%s}{(%s)^{3}} = %.4f \\)",
+          n, n, n, num(sum(dev^3)), num(sd(dat)),
+          e1071::skewness(dat, type = 2)),
+        br(),
+        br()
+      )
+    })
+    
+    output$dsSESkewCalc <- renderUI({
+      dat <- getCalc()$dat
+      n   <- length(dat)
+      
+      # (n - 2) is in the denominator, so n must be at least 3
+      if (n < 3) {
+        return(p("Not enough data points in the dataset."))
+      }
+      
+      # With no variability, s = 0, SE(skewness) is undefined
+      if (diff(range(dat)) == 0) {
+        return(p("Undefined because all values are equal."))
+      }
+      
+      withMathJax(
+        "\\( SE(G_{1}) = \\sqrt{ \\dfrac{6n(n-1)}{(n-2)(n+1)(n+3)} } \\)",
+        sprintf(
+          "\\( = \\sqrt{ \\dfrac{6(%d)(%d-1)}{(%d-2)(%d+1)(%d+3)} } = %.4f \\)",
+          n, n, n, n, n,
+          sur::se.skew(dat)),
+        br(),
+        br()
+      )
+    })
+    
+    
     
     #---------------- #
     #### Plot sizes ----
