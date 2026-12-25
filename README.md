@@ -21,12 +21,11 @@ The name _CougarStats_ is inspired by Mount Royal University's athletics mascot,
 
 ## Key features
 
-- Calculate the descriptive statistics (ex. mean, median, mode, quartiles, IQR, standard deviation, check for potential outliers etc.)
+- Calculate the descriptive statistics (ex. mean, median, mode, quartiles, IQR, standard deviation, variance, check for potential outliers, skewness, kurtosis etc.)
 - Construct a Boxplot, Histogram, Bar Graph and Scatterplot
 - Calculate the marginal, joint, union, and conditional probabilities for a contingency table 
 - Calculate exact and cumulative probabilities for Binomial, Poisson, Hypergeometric and Negative Binomial distributions
-- Calculate cumulative probability and quantiles for Normal distribution
-- Calculate cumulative probability and quantiles for Student's t distribution
+- Calculate cumulative probability and quantiles for Normal and Student's t distribution
 - Sample size estimation
 - Confidence interval and Hypothesis test for
     - one population mean
