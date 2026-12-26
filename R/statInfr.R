@@ -1656,9 +1656,19 @@ statInfrUI <- function(id) {
               checkboxGroupInput(
                 inputId = ns("anovaOptions"),
                 label = p(strong("Options")),
-                choiceNames = c("Include post hoc tests"),
+                choiceNames = c("Include multiple comparisons (post hoc tests)"),
                 choiceValues = c("posthoc"),
                 selected = NULL),
+              
+              conditionalPanel(
+                ns = ns,
+                condition = "input.anovaOptions.indexOf('posthoc') > -1",
+                radioButtons(
+                  inputId = ns("anovaPosthocMethod"),
+                  label = strong("Multiple-comparison procedure"),
+                  choiceNames = c("Bonferroni", "Tukey"),
+                  choiceValues = c("bonferroni", "tukey"))
+              ),
               
               shinyWidgets::pickerInput(
                 inputId  = ns("anovaGraphs"),
@@ -2628,7 +2638,7 @@ statInfrUI <- function(id) {
                     
                     titlePanel("One-way Analysis of Variance (ANOVA)"),
                     hr(),
-                    br(),
+                    #br(),
                     uiOutput(ns("anovaOutput")),
                     br(), br(),
                     
@@ -5302,8 +5312,7 @@ statInfrServer <- function(id) {
         br(),
         sprintf("\\( H_{a}: \\) At least two means differ"),
         br(), br(),
-        sprintf("\\( \\alpha = %s \\)",
-                sigLvl),
+        sprintf("\\( \\alpha = %s \\)", sprintf("%.2f", sigLvl)),
         br(), br(),
         sprintf("\\( n = %s \\)",
                 anovaOneWayResults()$count),
@@ -5624,8 +5633,8 @@ statInfrServer <- function(id) {
     PrintANOVAConclusion <- function(sigLvl, reject) {
       if(reject == "reject") {
         result <- "there is sufficient statistical evidence in support of the alternative
-                 hypothesis \\( (H_{a}) \\) that at least two means differ and post
-                 hoc tests are warranted."
+                 hypothesis \\( (H_{a}) \\) that at least two means differ and 
+                 multiple comparisons are warranted."
       } else {
         result <- "there is not enough statistical evidence in support of the alternative
                   hypothesis \\( (H_{a}) \\) that at least two means differ."
@@ -5795,8 +5804,7 @@ statInfrServer <- function(id) {
         br(),
         sprintf("\\( H_{a} \\): The Row variable and Column variable are associated (dependent)"),
         br(), br(),
-        sprintf("\\( \\alpha = %s \\)",
-                sigLvl),
+        sprintf("\\( \\alpha = %s \\)", sprintf("%.2f", sigLvl)),
         br(), br()
       )
       
@@ -5994,8 +6002,7 @@ statInfrServer <- function(id) {
         br(),
         sprintf("\\( H_{a} \\): The Row variable and Column variable are associated (dependent)"),
         br(), br(),
-        sprintf("\\( \\alpha = %s \\)",
-                sigLvl),
+        sprintf("\\( \\alpha = %s \\)", sprintf("%.2f", sigLvl)),
         br(), br()
       )
       
@@ -12048,7 +12055,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
     ##   PrintANOVATableHTML()
     ## })
     
-    #### ---------------- HT Plot ----
+    #### ---------------- HT Plot for One-way ANOVA  ----
     output$oneWayAnovaPlot <- renderPlot({
       req(siValid())
       
@@ -12065,7 +12072,11 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       
       cv <- round(qf(1 - sigLvl, df1 = data[1,"Df"], df2 = data[2,"Df"]), 4)
       
-      xSeq <- c(seq(0, 15, length.out = 75), cv, anovaF)
+      #xSeq <- c(seq(0, 15, length.out = 75), cv, anovaF)
+      
+      xMax <- max(min(qf(0.999, data[1,"Df"], data[2,"Df"]), 15), 1.15 * anovaF, 1.25 * cv)
+      xSeq <- c(seq(0, xMax, length.out = 200), cv, anovaF)
+      
       rrLabel <- c((cv + max(xSeq))/2)
       x_vector <- sort(c(xSeq, rrLabel))
       p_vector <- df(x_vector, df1 = data[1,"Df"], df2 = data[2,"Df"])
@@ -12150,7 +12161,6 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         return(NULL)
       }
       
-      
       if(input$anovaSigLvl == "10%") {
         sigLvl <- 0.1
       } else if(input$anovaSigLvl == "5%") {
@@ -12158,15 +12168,26 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       } else {
         sigLvl <- 0.01
       }
+ 
+      #### ---------------- Tukey ----
       
+      if (isTRUE(input$anovaPosthocMethod == "tukey")) {
+        return(tagList(
+          titlePanel("Multiple Comparisons"),
+          hr(),
+          tukey_ui(tukey_compute(anovaOneWayResults()$data, sigLvl))
+        ))
+      }
+      
+      #### ---------------- Bonferroni ----
       numComparisons <- anovaOneWayResults()$numFactors * (anovaOneWayResults()$numFactors - 1) / 2
       
       tagList(
         withMathJax(),
-        titlePanel("Pairwise Comparisons"),
+        titlePanel("Multiple Comparisons"),
         hr(),
         #br(),
-        sprintf("The total number of independent pairwise comparisons is"),
+        sprintf("The total number of distinct pairwise comparisons is"),
         sprintf("\\( m = k(k-1)/2 \\), where \\(k\\) is the number of levels of the factor variable."),
         br(),
         sprintf("In this exercise,  \\(m = %s(%s-1)/2 = %s.\\)",
@@ -12177,13 +12198,14 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         p(tags$b("Bonferroni adjusted p-values using t tests with pooled SD")),
         DTOutput(session$ns("anovaBonfTable")),
         br(),
-        sprintf("Note: The simple Bonferroni correction rejects only null hypotheses
-              with a p-value less than"),
-        sprintf("\\( \\alpha^{*} = \\alpha / m = %s / %s = %s \\)",
-                sigLvl,
+        sprintf("Note: These p-values are already Bonferroni adjusted, so reject a null
+        hypothesis if its adjusted p-value is at most \\( \\alpha = %s \\).
+        This is equivalent to comparing each unadjusted p-value with
+        \\( \\alpha / m = %s / %s = %s \\).",
+                sprintf("%.2f", sigLvl),
+                sprintf("%.2f", sigLvl),
                 numComparisons,
-                round(sigLvl / numComparisons, 4)),
-        br()
+                round(sigLvl / numComparisons, 4))
       )
     })
     
