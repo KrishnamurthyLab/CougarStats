@@ -39,7 +39,6 @@ tukey_ui <- function(res) {
   f4 <- function(x) sprintf("%.4f", x)
   t  <- res$table
   p  <- ifelse(t$p < 0.0001, "< 0.0001", f4(t$p))
-  method <- if (res$balanced) "Tukey's HSD" else "Tukey-Kramer"
 
   center <- "text-align: center; vertical-align: middle;"
   header <- list("Comparison", "Mean difference", "SE",
@@ -58,7 +57,6 @@ tukey_ui <- function(res) {
   q_sym <- "q_{\\alpha;\\,k,\\,n-k}"
 
   withMathJax(tagList(
-    p(tags$b(paste(method, "procedure"))),
     p(tags$b(sprintf("Simultaneous %s%% Confidence Interval", 100 * (1 - res$alpha)))),
     p("For \\( (\\mu_i - \\mu_j) \\):"),
     p(style = indent, sprintf("\\( \\displaystyle (\\bar{x}_i - \\bar{x}_j) \\pm %s \\, SE_{ij} \\)", q_sym)),
