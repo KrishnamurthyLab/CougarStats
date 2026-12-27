@@ -73,7 +73,7 @@ statInfrUI <- function(id) {
                                 "Categorical"),
             choiceNames  = list("Inference about one sample\\(\\)",
                                 "Inference about two samples\\(\\)",
-                                "Inference about more than two samples (e.g. ANOVA or Kruskal-Wallis Test)\\(\\)",
+                                "Inference about more than two samples (e.g. One-way ANOVA or Kruskal-Wallis Test)\\(\\)",
                                 "Inference for Categorical Data (e.g. \\( \\chi^2 \\) test)"),
             selected     = "1"),
 
@@ -12185,7 +12185,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       } else {
         sigLvl <- 0.01
       }
- 
+
       #### ---------------- Tukey ----
       
       if (isTRUE(input$anovaPosthocMethod == "tukey")) {
@@ -12197,78 +12197,18 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           tukey_ui(res)
         ))
       }
-      
+
       #### ---------------- Bonferroni ----
-      numComparisons <- anovaOneWayResults()$numFactors * (anovaOneWayResults()$numFactors - 1) / 2
+      res <- bonferroni_compute(anovaOneWayResults()$data, sigLvl)
       
       tagList(
-        withMathJax(),
         titlePanel("Bonferroni Procedure"),
         hr(),
-        #br(),
-        sprintf("The total number of distinct pairwise comparisons is"),
-        sprintf("\\( m = k(k-1)/2 \\), where \\(k\\) is the number of levels of the factor variable."),
-        br(),
-        sprintf("In this exercise,  \\(m = %s(%s-1)/2 = %s.\\)",
-                anovaOneWayResults()$numFactors,
-                anovaOneWayResults()$numFactors,
-                numComparisons),
-        br(), br(),
-        p(tags$b("Bonferroni adjusted p-values using t tests with pooled SD")),
-        DTOutput(session$ns("anovaBonfTable")),
-        br(),
-        sprintf("Note: These p-values are already Bonferroni adjusted, so reject a null
-        hypothesis if its adjusted p-value is at most \\( \\alpha = %s \\).
-        This is equivalent to comparing each unadjusted p-value with
-        \\( \\alpha / m = %s / %s = %s \\).",
-                sprintf("%.2f", sigLvl),
-                sprintf("%.2f", sigLvl),
-                numComparisons,
-                round(sigLvl / numComparisons, 4))
+        bonferroni_ui(res)
       )
-    })
-    
-    #### ---------------- Bonferroni Table ----
-    output$anovaBonfTable <- renderDT({
-      data <- anovaOneWayResults()$data
-      
-      bonf_df <- as.data.frame(pairwise.t.test(data$values, data$ind, p.adjust.method = "bonf")$p.value)
-      bonf_df <- mutate_if(bonf_df, is.numeric, round, digits=4)
-      bonf_df[bonf_df == 0] <- "< 0.0001"
-      
-      headers = htmltools::withTags(table(
-        class = 'display',
-        thead(
-          tr(
-            th("",
-               style = "border: 1px solid rgba(0, 0, 0, 0.15);
-                        border-bottom: 1px solid  rgba(0, 0, 0, 0.3);"),
-            lapply(colnames(bonf_df), th,
-                   style = 'border-right: 1px solid rgba(0, 0, 0, 0.15);
-                          border-top: 1px solid rgba(0, 0, 0, 0.15);')
-          )
-        )
-      ))
-      
-      datatable(bonf_df,
-                class = 'cell-border stripe',
-                container = headers,
-                options = list(
-                  dom = 't',
-                  pageLength = -1,
-                  ordering = FALSE,
-                  searching = FALSE,
-                  paging = FALSE,
-                  autoWidth = TRUE,
-                  scrollX = TRUE
-                ),
-                selection = "none",
-                escape = FALSE,
-                filter = "none") %>% formatStyle(columns = c(0),
-                                                 fontWeight = 'bold')
-      
-    })
-    
+
+    }) #anovaPostHocAnalysis
+
     output$multipleUploadStatus <- renderUI({
       req(input$multipleUserData)
       req(multipleUploadValid())
