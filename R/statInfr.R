@@ -12,7 +12,7 @@ lessThanInequalGreaterThanChoices123 <-
   c("<" = 1, "≠" = 2, ">" = 3)
 
 ## Tabs of the result navbarPages that are hidden when the page loads (every
-## section starts in Summarized or Raw mode, with nothing uploaded).
+## section starts in Summarized or Enter Raw Data mode, with nothing uploaded).
 ## statInfrServer() starts from this same list as its record of which tabs the
 ## browser shows, so the two must stay in sync.
 siInitialHiddenTabs <- list(
@@ -23,7 +23,7 @@ siInitialHiddenTabs <- list(
   wilcoxonRankSumTabset = "Uploaded Data",
   signedRankTabset      = "Uploaded Data",
   twoPopVarTabset       = c("Graphs", "Uploaded Data"),
-  anovaTabset           = "Uploaded Data",
+  anovaTabset           = c("Multiple Comparisons", "Uploaded Data"),
   kwTabset              = "Uploaded Data"
 )
 
@@ -2638,16 +2638,8 @@ statInfrUI <- function(id) {
                     
                     titlePanel("One-way Analysis of Variance (ANOVA)"),
                     hr(),
-                    #br(),
-                    uiOutput(ns("anovaOutput")),
-                    br(), br(),
-                    
-                    conditionalPanel(
-                      ns = ns,
-                      condition = "input.anovaOptions.indexOf('posthoc') > -1",
-                      
-                      uiOutput(ns('anovaPosthocAnalysis'))
-                    )
+
+                    uiOutput(ns("anovaOutput"))
                   ),
                   
                   tabPanel(
@@ -2720,6 +2712,17 @@ statInfrUI <- function(id) {
                       plotOutput(ns("anovaMeanPlot"), height = "400px", width = "auto"),
                       br(), br(),
                       hr()
+                    )
+                  ),
+                  
+                  tabPanel(
+                    title = "Multiple Comparisons",
+                    value = "Multiple Comparisons",
+                    
+                    conditionalPanel(
+                      ns = ns,
+                      condition = "input.anovaOptions.indexOf('posthoc') > -1",
+                      uiOutput(ns("anovaPosthocAnalysis"))
                     )
                   ),
                   
@@ -2864,7 +2867,21 @@ statInfrUI <- function(id) {
               ) # input.siMethod == 'Categorical'
           )) # inferenceData
         )), # inferenceMP
-        uiOutput(ns("multipleRawContainer"))
+        conditionalPanel(
+          ns = ns,
+          condition = "output.showMultipleRaw",
+          
+          navbarPage(
+            id = ns("multipleRaw"),
+            title = NULL,
+            selected = "Uploaded Data",
+            
+            tabPanel(
+              title = "Uploaded Data",
+              uiOutput(ns("renderMultipleRaw"))
+            )
+          )
+        )
       ) #mainPanel
     ), #sidebarLayout (A comma here is absolutely needed)
     siHiddenTabsScript(ns)
@@ -12172,10 +12189,12 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       #### ---------------- Tukey ----
       
       if (isTRUE(input$anovaPosthocMethod == "tukey")) {
+        res <- tukey_compute(anovaOneWayResults()$data, sigLvl)
+        
         return(tagList(
-          titlePanel("Multiple Comparisons"),
+          titlePanel(if (res$balanced) "Tukey's HSD Procedure" else "Tukey-Kramer Procedure"),
           hr(),
-          tukey_ui(tukey_compute(anovaOneWayResults()$data, sigLvl))
+          tukey_ui(res)
         ))
       }
       
@@ -12184,7 +12203,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       
       tagList(
         withMathJax(),
-        titlePanel("Multiple Comparisons"),
+        titlePanel("Bonferroni Procedure"),
         hr(),
         #br(),
         sprintf("The total number of distinct pairwise comparisons is"),
@@ -12437,29 +12456,24 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
     
     ## Shown (TRUE) from an upload until Calculate; kept, not rebuilt, for a
     ## replacement file (see siUploadContainer()).
-    output$multipleRawContainer <- siUploadContainer(function() {
+    
+    # Here "raw" doesn't mean manual raw data entry. It's a display state 
+    # meaning "a file has been uploaded, show the data as is, no analysis yet."
+    
+    output$showMultipleRaw <- reactive({
       isTRUE(input$siMethod == "Multiple") &&
         isTRUE(input$multipleMethodChoice %in% c("anova", "kw")) &&
         isTruthy(input$multipleUserData) &&
-        if (input$multipleMethodChoice == "anova") {
+        isTRUE(if (input$multipleMethodChoice == "anova") {
           anovaDisplayState() == "raw"
         } else {
           kwDisplayState() == "raw"
-        }
-    }, function(show) {
-      if (!show) return(NULL)
-      
-      navbarPage(
-        id    = session$ns("multipleRaw"),
-        title = NULL,
-        selected = "Uploaded Data",
-        
-        tabPanel(
-          title = "Uploaded Data",
-          uiOutput(session$ns("renderMultipleRaw"))
-        )
-      )
+        })
     })
+    
+    
+    
+    outputOptions(output, "showMultipleRaw", suspendWhenHidden = FALSE)
     
     output$downloadKWRMxlsx <- downloadHandler(
       filename = function() paste0("KWRM_Calculations", Sys.Date(), ".xlsx"),
@@ -13451,6 +13465,17 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           updateTabsetPanel(inputId = "anovaTabset", selected = "Analysis")
         }
         hideTab(inputId = "anovaTabset", target = "Graphs")
+      }
+    })
+    
+    observeEvent(input$anovaOptions, ignoreNULL = FALSE, ignoreInit = TRUE, {
+      if ("posthoc" %in% input$anovaOptions) {
+        showTab(inputId = "anovaTabset", target = "Multiple Comparisons")
+      } else {
+        if (isTRUE(input$anovaTabset == "Multiple Comparisons")) {
+          updateTabsetPanel(inputId = "anovaTabset", selected = "Analysis")
+        }
+        hideTab(inputId = "anovaTabset", target = "Multiple Comparisons")
       }
     })
     
