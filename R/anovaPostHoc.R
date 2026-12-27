@@ -85,3 +85,93 @@ tukey_ui <- function(res) {
         tags$tbody(rows)))
   ))
 }
+
+## ---------------- Bonferroni ----------------
+## Pairwise t tests with the pooled SD (MSW from the ANOVA).
+bonferroni_compute <- function(data, alpha = 0.05) {
+  data$ind <- droplevels(factor(data$ind))
+  fit <- aov(values ~ ind, data = data)
+
+  n     <- tapply(data$values, data$ind, length)
+  means <- tapply(data$values, data$ind, mean)
+  k     <- nlevels(data$ind)
+  m     <- choose(k, 2)
+  df    <- fit$df.residual
+  msw   <- sum(residuals(fit)^2) / df
+  tcrit <- qt(1 - alpha / (2 * m), df)
+
+  pairs <- combn(levels(data$ind), 2)
+  g1 <- pairs[2, ]   # later level minus earlier, as for Tukey
+  g2 <- pairs[1, ]
+
+  diff  <- as.numeric(means[g1] - means[g2])
+  se    <- as.numeric(sqrt(msw * (1 / n[g1] + 1 / n[g2])))
+  t_obs <- diff / se
+  p_raw <- 2 * pt(abs(t_obs), df, lower.tail = FALSE)
+
+  list(
+    table = data.frame(
+      comparison = paste(g1, "-", g2),
+      diff = diff, se = se, t = t_obs,
+      lower = diff - tcrit * se,
+      upper = diff + tcrit * se,
+      p_raw = p_raw,
+      p = pmin(1, m * p_raw)
+    ),
+    k = k, m = m, df = df, msw = msw, tcrit = tcrit, alpha = alpha
+  )
+}
+
+bonferroni_ui <- function(res) {
+  f4 <- function(x) sprintf("%.4f", x)
+  fp <- function(x) ifelse(x < 0.0001, "< 0.0001", f4(x))
+  t  <- res$table
+
+  center <- "text-align: center; vertical-align: middle;"
+  header <- list("Comparison", "Mean difference", "SE",
+                 HTML("t<sub>obs</sub>"), "Lower limit", "Upper limit",
+                 "Unadjusted p-value", "Adjusted p-value", "Reject H\u2080?")
+  rows <- lapply(seq_len(nrow(t)), function(i) {
+    cells <- c(t$comparison[i], f4(t$diff[i]), f4(t$se[i]), f4(t$t[i]),
+               f4(t$lower[i]), f4(t$upper[i]), fp(t$p_raw[i]), fp(t$p[i]),
+               if (t$p[i] <= res$alpha) "Yes" else "No")
+    tags$tr(lapply(cells, function(x) tags$td(style = center, x)))
+  })
+
+  alpha2 <- sprintf("%.2f", res$alpha)
+  indent <- "margin-left: 2em;"
+  space  <- "margin-bottom: 14px;"
+  t_sym  <- "t_{\\alpha/(2m),\\,n-k}"
+
+  withMathJax(tagList(
+    p(tags$b(sprintf("Simultaneous Confidence Intervals (at least %s%%)",
+                     100 * (1 - res$alpha)))),
+    p("For \\( (\\mu_i - \\mu_j) \\):"),
+    p(style = indent, sprintf("\\( \\displaystyle (\\bar{x}_i - \\bar{x}_j) \\pm %s \\, SE_{ij} \\)", t_sym)),
+    p(tags$b("Hypothesis Test")),
+    p("For each pair of groups \\( i \\) and \\( j \\):"),
+    p("\\( H_0: \\mu_i = \\mu_j \\)", tags$br(),
+      "\\( H_a: \\mu_i \\neq \\mu_j \\)"),
+    p(sprintf("\\( \\alpha = %s \\)", alpha2)),
+    p(tags$b("Test Statistic:")),
+    p(style = indent, "\\( \\displaystyle t_{obs} = \\dfrac{\\bar{x}_i - \\bar{x}_j}{SE_{ij}} \\)"),
+    p("where"),
+    tags$ul(
+      tags$li(style = space, "\\( SE_{ij} = \\sqrt{MSW\\left(\\dfrac{1}{n_i}+\\dfrac{1}{n_j}\\right)} \\) is the standard error of the difference between two sample means."),
+      tags$li(style = space, sprintf("\\( MSW = \\dfrac{SSW}{n-k} = %s \\) is the mean square within groups from the ANOVA table.",
+                                     f4(res$msw))),
+      tags$li(style = space, sprintf("\\( m = \\dfrac{k(k-1)}{2} = %s \\) is the number of distinct pairwise comparisons.",
+                                     res$m)),
+      tags$li(style = space, sprintf("\\( %s = t_{%.4f,\\,%s} = %s \\) is the critical value.",
+                                     t_sym, res$alpha / (2 * res$m), res$df, f4(res$tcrit)))
+    ),
+    p(tags$b("Decision Rule:")),
+    p(sprintf("Reject \\( H_0 \\) if \\( |t_{obs}| > %s = %s \\). Equivalently, reject if the adjusted p-value \\( = \\min(1,\\, m \\times \\text{unadjusted p-value}) \\) is at most \\( \\alpha = %s \\), or if the unadjusted p-value is at most \\( \\alpha/m = %s \\).",
+              t_sym, f4(res$tcrit), alpha2, f4(res$alpha / res$m))),
+    tags$div(style = "overflow-x: auto;",
+      tags$table(class = "table table-bordered table-striped",
+        style = "width: auto;",
+        tags$thead(tags$tr(lapply(header, function(x) tags$th(style = center, x)))),
+        tags$tbody(rows)))
+  ))
+}
