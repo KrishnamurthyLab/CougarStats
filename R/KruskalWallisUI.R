@@ -1,4 +1,4 @@
-### ------------ Kruskal-Wallis Reactives ------------------------------------   
+### ------------ Kruskal-Wallis Test Reactives ------------------------------------   
 kwValidateVariance_func <- function(kwData) {
   # Check if all values are identical
   unique_values <- unique(kwData$values)
@@ -9,7 +9,7 @@ kwValidateVariance_func <- function(kwData) {
     ))
   }
   
-  # Check if there are at least 2 groups with different values
+  # Check if there are at least two groups with different values
   group_medians <- kwData %>%
     dplyr::group_by(ind) %>%
     dplyr::summarise(median_val = median(values, na.rm = TRUE), .groups = 'drop')
@@ -34,8 +34,6 @@ kwUploadData_func <- function(kwUserData) {
          xlsx = readxl::read_xlsx(kwUserData$datapath),
          txt = readr::read_tsv(kwUserData$datapath, show_col_types = FALSE),
          validate("Improper file format.")
-         
-         
   )
 }
 
@@ -52,7 +50,6 @@ kwStackedIsValid_func <- function(kwResponse, kwFactors) {
 }
 
 kwResults_func <- function(kwFormat, kwMultiColumns, kwUploadData_output, kwFactors, kwResponse) {
-  
   results <- list()
 
   if (kwFormat == "Multiple"){
@@ -105,8 +102,8 @@ kwResults_func <- function(kwFormat, kwMultiColumns, kwUploadData_output, kwFact
   kwData <- kwData %>%
     dplyr::mutate(Rank = rank(values, na.last = "keep", ties.method = "average"))
   
-  totalCount <- nrow(kwData)    # n for Kruskal-Wallis
-  numFactors <- length(factorNames)   # r for Kruskal-Wallis
+  totalCount <- nrow(kwData)          # n
+  numFactors <- length(factorNames)   # k
   
   results$data <- kwData
   results$count <- totalCount
@@ -130,7 +127,7 @@ kwResults_func <- function(kwFormat, kwMultiColumns, kwUploadData_output, kwFact
   return(results)
 }
 
-### ---------------- Kruskal-Wallis Outputs------------------------------------
+### ---------------- Kruskal-Wallis Test Outputs------------------------------------
 
 PrintKWFactorTable <- function(kwResults_output) {
   kwData <- kwResults_output()$data
@@ -263,15 +260,14 @@ kruskalWallisHT <- function(kwResults_output, kwSigLvl_input) {
           sprintf("\\( n = %s \\)", totalCount),
           br(),
           sprintf("\\( k = %s \\)", kw_k),
-          
-          br(), br(),
+          br(),
           p(tags$b("Numerical Summaries:")),
           div(
             style = "width: 600px;",
             PrintKWFactorTable(kwResults_output)
           ),
           
-          br(), br(),
+          br(),
           p(tags$b("Test Statistic:")),
           
           if(!is.na(kw_test_rounded_comparison) && !is.na(kw_test_rounded) && kw_test_rounded_comparison != kw_test_rounded){
@@ -323,6 +319,7 @@ kruskalWallisHT <- function(kwResults_output, kwSigLvl_input) {
     )
   })
 }
+
 kwConclusion <- function(kwResults, kwSigLvl_input) {
   renderUI({
     req(kwResults())
@@ -445,18 +442,12 @@ kruskalWallisPlot <- function(kwResults_output, kwSigLvl_input) {
                 fontface = "bold",
                 nudge_y = .075,
                 check_overlap = TRUE) +
-      # geom_text(data = arLabelDF,
-      #           aes(x = x, y = 0, label = "A R"),
+      # geom_text(data = rrLabelDF,
+      #           aes(x = x, y = y, label = "R R"),
       #           size = 16 / .pt,
       #           fontface = "bold",
       #           vjust = -5,
       #           check_overlap = TRUE) +
-      geom_text(data = rrLabelDF,
-                aes(x = x, y = y, label = "R R"),
-                size = 16 / .pt,
-                fontface = "bold",
-                vjust = -5,
-                check_overlap = TRUE) +
       theme_void() +
       ylab("") +
       xlab(expression(chi^2)) + 
@@ -510,7 +501,8 @@ kruskalWallisUploadInitial <- function(kwUploadData_output) {
                                                     targets = 0:ncol(kwUploadData_output())))))
   })
 }
-# For the output in the second tabe in KW tab
+
+# For the output in the second tab in Kruskal-Wallis
 kwRankedTableOutput <- function(data) {
   renderUI({
     req(data)
@@ -549,14 +541,13 @@ kwRankedTableOutput <- function(data) {
     tagList(
       h2("Ranked Results by Group"),
       br(),
-      br(),
       div(
         DT::datatable(
           ranked_data_wide,
           rownames = FALSE,
           options = list(
             pageLength = 25,
-            lengthMenu = list(c(10, 25, 50, 100, -1), c("10", "25", "50", "100", "all")),
+            lengthMenu = list(c(25, 50, 100, -1), c("25", "50", "100", "all")),
             scrollX = TRUE,
             columnDefs = list(
               list(className = 'dt-center', targets = "_all"),
@@ -566,7 +557,6 @@ kwRankedTableOutput <- function(data) {
         ), 
         style = "width: 95%"
       ),
-      br(),
       br()
     )
   })
