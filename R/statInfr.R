@@ -1584,6 +1584,41 @@ statInfrUI <- function(id) {
               choiceValues = c("anova", "kw")
             ),
             
+            conditionalPanel(
+              ns = ns,
+              condition = 'input.multipleMethodChoice == "anova" || input.multipleMethodChoice == "kw"',
+              
+              hidden(div(
+                id = ns("multipleFormatInput"),
+                radioButtons(
+                  inputId = ns("multipleFormat"),
+                  label   = strong("Data Format"),
+                  choiceNames = c("Responses in multiple columns",
+                                  "Responses and factors stacked in two columns"),
+                  choiceValues = c("Multiple", "Stacked")),
+                
+                conditionalPanel(
+                  ns = ns,
+                  condition = "input.multipleFormat == 'Multiple'",
+                  
+                  shinyWidgets::pickerInput(
+                    inputId  = ns("multipleColumns"),
+                    label    = strong("Select columns for analysis"),
+                    choices  = c(""),
+                    selected = NULL,
+                    multiple = TRUE,
+                    options  = list(
+                      `actions-box` = TRUE,
+                      selectedTextFormat = "values",
+                      multipleSeparator = ", ",
+                      title = "Select two or more columns"
+                      )
+                    )
+                  )
+                )
+              )
+            ),
+            
             #### ------------ One-way ANOVA ------------------------------------
             conditionalPanel(
               ns = ns,
@@ -1592,37 +1627,10 @@ statInfrUI <- function(id) {
               hidden(tagList(
                 div(
                   id = ns("anovaUploadInputs"),
-                  
-                  radioButtons(
-                    inputId = ns("anovaFormat"),
-                    label   = strong("Data Format"),
-                    choiceNames = c("Responses in multiple columns",
-                                    "Responses and factors stacked in two columns"),
-                    choiceValues = c("Multiple",
-                                     "Stacked")),
-                  
+
                   conditionalPanel(
                     ns = ns,
-                    condition = "input.anovaFormat == 'Multiple'",
-                    
-                    shinyWidgets::pickerInput(
-                      inputId  = ns("anovaMultiColumns"),
-                      label    = strong("Select columns for analysis"),
-                      choices  = c(""),
-                      selected = NULL,
-                      multiple = TRUE,
-                      options  = list(
-                        `actions-box` = TRUE,
-                        selectedTextFormat = "values",
-                        multipleSeparator = ", ",
-                        title = "Select two or more columns"
-                      )
-                    )
-                  ), # multiple columns One-way ANOVA
-                  
-                  conditionalPanel(
-                    ns = ns,
-                    condition = "input.anovaFormat == 'Stacked'",
+                    condition = "input.multipleFormat == 'Stacked'",
                     
                     selectizeInput(
                       inputId = ns("anovaResponse"),
@@ -1639,10 +1647,10 @@ statInfrUI <- function(id) {
                       selected = NULL,
                       options = list(placeholder = 'Select a factor',
                                      onInitialize = I('function() { this.setValue(""); }')))
-                    ) #stacked column One-way ANOVA
+                    ) # stacked column One-way ANOVA
                   ) # anovaUploadInputs div
                 ) # tagList
-              ), # hidden tagList
+              ), # hidden
               
               radioButtons(
                 inputId  = ns("anovaSigLvl"),
@@ -1704,36 +1712,9 @@ statInfrUI <- function(id) {
                 div(
                   id = ns("kwUploadInputs"),
                   
-                  radioButtons(
-                    inputId = ns("kwFormat"),
-                    label   = strong("Data Format"),
-                    choiceNames = c("Responses in multiple columns",
-                                    "Responses and factors stacked in two columns"),
-                    choiceValues = c("Multiple",
-                                     "Stacked")),
-                  
                   conditionalPanel(
                     ns = ns,
-                    condition = "input.kwFormat == 'Multiple'",
-                    
-                    shinyWidgets::pickerInput(
-                      inputId  = ns("kwMultiColumns"),
-                      label    = strong("Select columns for analysis"),
-                      choices  = c(""),
-                      selected = NULL,
-                      multiple = TRUE,
-                      options = list(
-                        `actions-box`      = TRUE,
-                        selectedTextFormat = "values",
-                        multipleSeparator  = ", ",
-                        title              = "Select two or more columns"
-                      )
-                    )
-                  ), # multiple column Kruskal-Wallis Test
-                  
-                  conditionalPanel(
-                    ns = ns,
-                    condition = "input.kwFormat == 'Stacked'",
+                    condition = "input.multipleFormat == 'Stacked'",
                     
                     selectizeInput(
                       inputId = ns("kwResponse"),
@@ -1750,10 +1731,10 @@ statInfrUI <- function(id) {
                       selected = NULL,
                       options = list(placeholder = 'Select a factor',
                                      onInitialize = I('function() { this.setValue(""); }')))
-                    ) # stacked column kw
+                    ) # stacked column Kruskal-Wallis Test
                   ) # kwUploadInputs div
-                )
-              ), # hidden tagList
+                ) # tagList
+              ), # hidden
               
               radioButtons(
                 inputId = ns("kwSigLvl"),
@@ -1783,10 +1764,10 @@ statInfrUI <- function(id) {
                   title              = "Select graph(s) to display"
                 )
               )
-            ) # Kruskal-Wallis conditionalPanel
+            ) # Kruskal-Wallis Test conditionalPanel
           ), # Multiple Samples conditionalPanel
           
-          ### ------------ Categorical Samples (Chi-Square Test) ----------------------------
+          ### ------------ Categorical Data (Chi-Square Test) ----------------------------
           conditionalPanel(
             ns = ns,
             condition = 'input.siMethod == "Categorical"',
@@ -1977,7 +1958,7 @@ statInfrUI <- function(id) {
                         uiOutput(ns('oneMeanHT')),
                         br()
                       ) # Hypothesis Testing
-                    ), # One Population Mean
+                    ), # #onePopMean Analysis tabPanel
                     
                     tabPanel(
                       value = "Graphs",
@@ -2017,7 +1998,7 @@ statInfrUI <- function(id) {
                       title = "Uploaded Data",
                       
                       uiOutput(ns("renderOnePopMeanData"))
-                      ) #onePopMeanData Uploaded Data tabPanel
+                      ) #onePopMean Uploaded Data tabPanel
                     ) #onePopMean Graphs tabPanel
                   ), #onePopMean tabsetPanel
                 
@@ -2063,8 +2044,10 @@ statInfrUI <- function(id) {
                                   style = "display: flex; justify-content: flex-start;",
                                   plotOutput(ns("onePropPieChart"), width = "400px")
                                 )
-                              ))), # One Population Proportion
-                
+                              ) #onePopProp Graphs tabPanel
+                            )
+                        ), # One Population Proportion
+
                 #### ---------------- One Population Standard deviation -------------------------------
                 conditionalPanel(
                   ns = ns,
@@ -2135,7 +2118,7 @@ statInfrUI <- function(id) {
                         
                         br(), br()
                       )
-                    ), #Graphs tab
+                    ), #Graphs tabPanel
                     
                     tabPanel(
                       title = "Uploaded Data",
@@ -2212,7 +2195,7 @@ statInfrUI <- function(id) {
                                         
                                         br(),
                                         hr(),
-                                        #br(),
+
                                         titlePanel("Q-Q Plots for Sample 1 and Sample 2"),
                                         br(),
                                         plotOptionsMenuUI(
@@ -2259,7 +2242,7 @@ statInfrUI <- function(id) {
                                         uiOutput(ns('signedRankHypothesisTest')),
                                         br()
                                       ) # Hypothesis Testing
-                                    ), # Analysis Tab
+                                    ), # Analysis tabPanel
                                     tabPanel(
                                       id = ns("signedRankDataRanks"),
                                       title = "Data with Ranks",
@@ -2381,14 +2364,14 @@ statInfrUI <- function(id) {
                                         plotOutput(ns("depMeansQQPlotOutput"), height = "400px", width = "auto"),
                                         br(), br()
                                       )  
-                                    ), # Dependent means graphs tab panel
+                                    ), # Dependent means graphs tabPanel
                                     
                                     tabPanel(
                                       id = ns("depPopMeansData"),
                                       title = "Uploaded Data",
                                       
                                       uiOutput(ns("renderDepPopMeansData"))
-                                    ) #depPopMeansData Uploaded Data tabPanel
+                                    ) # depPopMeansData Uploaded Data tabPanel
                                   ) # depPopMeansTabset
                                 ), # Two Dependent Samples
                                 
@@ -2425,7 +2408,8 @@ statInfrUI <- function(id) {
                                         uiOutput(ns('twoPropHT')),
                                         br()
                                       ) # Hypothesis Testing
-                                    ), # Analysis Panel
+                                    ), # Analysis tabPanel
+                                    
                                     tabPanel(
                                       id = ns("twoPropGraphs"),
                                       title = "Graphs",
@@ -2437,7 +2421,7 @@ statInfrUI <- function(id) {
                                         style = "display: flex; justify-content: flex-start;", 
                                         plotOutput(ns("twoPropPieChart"), 
                                                    width = "600px", height = "500px"))
-                                    ) # Graph Panel
+                                    ) # Graph tabPanel
                                   )
                                 ), # Two Population Proportions
                                 
@@ -2464,7 +2448,7 @@ statInfrUI <- function(id) {
                                         uiOutput(ns('wilcoxonRankSum')),
                                         br()
                                       ) # Hypothesis Testing
-                                    ), # Analysis Tab
+                                    ), # Analysis tabPanel
                                     tabPanel(
                                       id = ns("wilcoxonRankSumDataRanks"),
                                       title = "Data with Ranks",
@@ -2480,7 +2464,8 @@ statInfrUI <- function(id) {
                                         uiOutput(ns('wilcoxonRankSumDataRanks')),
                                         br()
                                       ) # Ranked Results by Group
-                                    ), # Data with Ranks Tab
+                                    ), # Data with Ranks tabPanel
+                                    
                                     tabPanel(
                                       id = ns("wilcoxonRankSumGraphs"),
                                       title = "Graphs",
@@ -2524,6 +2509,7 @@ statInfrUI <- function(id) {
                                         )
                                       )
                                     ),
+                                    
                                     tabPanel(
                                       id    = ns("wRankSumData"),
                                       title = "Uploaded Data",
@@ -2567,7 +2553,7 @@ statInfrUI <- function(id) {
                                         uiOutput(ns('twoPopVarHT')),
                                         br()
                                         ) # Hypothesis Testing
-                                      ), # Analysis
+                                      ), # Analysis tabPanel
                                     
                                     tabPanel(
                                       id = ns("twoPopVarGraphs"),
@@ -2709,7 +2695,7 @@ statInfrUI <- function(id) {
                         colour = "#0F3345",
                         includeFlip = FALSE),
                       plotOutput(ns("anovaMeanPlot"), height = "400px", width = "auto"),
-                      br(), br(),
+                      br(),
                       hr()
                     )
                   ),
@@ -2731,7 +2717,7 @@ statInfrUI <- function(id) {
                     
                     uiOutput(ns("anovaUploadedDataView"))
                   )
-                ) #anovaTabset tabsetPanel
+                ) # anovaTabset tabsetPanel
               ), # Multiple Samples (one-way ANOVA)
               
               #### ------------ Kruskal-Wallis Test ------------------------------------
@@ -2748,7 +2734,7 @@ statInfrUI <- function(id) {
                     id    = ns("kw"),
                     title = "Analysis",
                     
-                    titlePanel("Hypothesis Test"),
+                    titlePanel("Kruskal-Wallis Test"),
                     br(),
                     uiOutput(ns('kwHT')),
                     br(),
@@ -2762,7 +2748,7 @@ statInfrUI <- function(id) {
                     title = "Data table with Ranks",
                     br(),
                     downloadButton(ns("downloadKWRMxlsx"), "Save as Excel"),
-                    br(), br(),
+                    br(),
                     uiOutput(ns("renderKWRM"))
                   ),
                   
@@ -2801,7 +2787,7 @@ statInfrUI <- function(id) {
                         includeFlip = FALSE
                       ),
                       plotOutput(ns("kwMeanPlot"), height = "400px", width = "auto"),
-                      br(), br(),
+                      br(),
                       hr()
                     )
                   ),
@@ -2812,10 +2798,10 @@ statInfrUI <- function(id) {
                     
                     uiOutput(ns("kwUploadedDataView"))
                   )
-                ) #tabsetPanel 
+                ) # tabsetPanel 
               ),
               
-              ### ------------ Categorical Samples (Chi-Square Tests) ----------------------------
+              ### ------------ Categorical Data (Chi-Square Tests) ----------------------------
               conditionalPanel(
                 ns = ns,
                 condition = "input.siMethod == 'Categorical'",
@@ -2862,10 +2848,11 @@ statInfrUI <- function(id) {
                   h4("Hypothesis Test"),
                   uiOutput(ns("fishersTest")),
                   br(), br()
-                ) #Fisher
+                ) # Fisher
               ) # input.siMethod == 'Categorical'
           )) # inferenceData
         )), # inferenceMP
+        
         conditionalPanel(
           ns = ns,
           condition = "output.showMultipleRaw",
@@ -3354,6 +3341,7 @@ statInfrServer <- function(id) {
     depmeansraw_iv$add_rule("after", ~ if(isTRUE(GetDepMeansData()$sd == 0)) "Sample standard deviation of the difference (sd) is zero.")
     
     depmeansmunaught_iv$add_rule("depMeansMuNaught", sv_required())
+    
     # signed Rank Test
     signedRankUpload_iv$add_rule("signedRankUpl", sv_required())
     signedRankUpload_iv$add_rule("signedRankUpl", ~ if(is.null(fileInputs$signedRankStatus) || fileInputs$signedRankStatus == 'reset') "Required")
@@ -3476,7 +3464,7 @@ statInfrServer <- function(id) {
     oneSD_iv$add_rule("SSDStdDev", sv_required())
     oneSD_iv$add_rule("SSDStdDev", sv_gt(0))
 
-    # sample standard deviation — raw data mode
+    # sample standard deviation — enter raw data mode
     oneSDRaw_iv$add_rule("sdRawData", sv_required())
     oneSDRaw_iv$add_rule("sdRawData", ~ {
       vals <- createNumLst(input$sdRawData)
@@ -3706,19 +3694,19 @@ statInfrServer <- function(id) {
     # anovaupload_iv$add_rule("anovaUserData", ~ if(nrow(anovaUploadData()) < 2) "")
     
     # One-way ANOVA
-    # anovamulti_iv$add_rule("anovaMultiColumns", sv_required())
-    anovamulti_iv$add_rule("anovaMultiColumns", ~ if(length(input$anovaMultiColumns) < 2) "Please select at least two columns (groups) to conduct the analysis.")
-    anovamulti_iv$add_rule("anovaMultiColumns", ~ if(length(input$anovaMultiColumns) > siMaxGroups) siTooManyColumnsMsg())
-    anovamulti_iv$add_rule("anovaMultiColumns", ~ {
-      if (checkNumeric(multipleUploadData(), input$anovaMultiColumns)) {
+    # anovamulti_iv$add_rule("multipleColumns", sv_required())
+    anovamulti_iv$add_rule("multipleColumns", ~ if(length(input$multipleColumns) < 2) "Please select at least two columns to conduct the analysis.")
+    anovamulti_iv$add_rule("multipleColumns", ~ if(length(input$multipleColumns) > siMaxGroups) siTooManyColumnsMsg())
+    anovamulti_iv$add_rule("multipleColumns", ~ {
+      if (checkNumeric(multipleUploadData(), input$multipleColumns)) {
         "Selected column(s) contain non-numeric data."
       }
     })
     
     anovastacked_iv$add_rule("anovaResponse", sv_required())
     anovastacked_iv$add_rule("anovaFactors", sv_required())
-    anovastacked_iv$add_rule("anovaResponse", ~ if(anovaStackedIsValid() == FALSE) "Please select different columns for the response variable and the factor column.")
-    anovastacked_iv$add_rule("anovaFactors", ~ if(anovaStackedIsValid() == FALSE) "Please select different columns for the response variable and the factor column.")
+    anovastacked_iv$add_rule("anovaResponse", ~ if(anovaStackedIsValid() == FALSE) "Please select different columns for the response variable and the factor variable.")
+    anovastacked_iv$add_rule("anovaFactors", ~ if(anovaStackedIsValid() == FALSE) "Please select different columns for the response variable and the factor variable.")
     anovastacked_iv$add_rule("anovaFactors", ~ if(siFactorGroupCount(input$anovaFactors) > siMaxGroups) siTooManyGroupsMsg(input$anovaFactors))
     anovastacked_iv$add_rule("anovaResponse", ~ {
       if (checkNumeric(multipleUploadData(), input$anovaResponse)) {
@@ -3727,17 +3715,17 @@ statInfrServer <- function(id) {
     })
     
     # Kruskal-Wallis Test
-    kwmulti_iv$add_rule("kwMultiColumns", ~ if(length(input$kwMultiColumns) < 2) "Please select at least two columns (groups) to conduct the analysis.")
-    kwmulti_iv$add_rule("kwMultiColumns", ~ {
-      if (checkNumeric(multipleUploadData(), input$kwMultiColumns)) {
+    kwmulti_iv$add_rule("multipleColumns", ~ if(length(input$multipleColumns) < 2) "Please select at least two columns to conduct the analysis.")
+    kwmulti_iv$add_rule("multipleColumns", ~ {
+      if (checkNumeric(multipleUploadData(), input$multipleColumns)) {
         "Selected column(s) contain non-numeric data."
       }
     })
     
     kwstacked_iv$add_rule("kwResponse", sv_required())
     kwstacked_iv$add_rule("kwFactors", sv_required())
-    kwstacked_iv$add_rule("kwResponse", ~ if(kwStackedIsValid() == FALSE) "Please select different columns for the response variable and the factor column.")
-    kwstacked_iv$add_rule("kwFactors", ~ if(kwStackedIsValid() == FALSE) "Please select different columns for the response variable and the factor column.")
+    kwstacked_iv$add_rule("kwResponse", ~ if(kwStackedIsValid() == FALSE) "Please select different columns for the response variable and the factor variable.")
+    kwstacked_iv$add_rule("kwFactors", ~ if(kwStackedIsValid() == FALSE) "Please select different columns for the response variable and the factor variable.")
     kwstacked_iv$add_rule("kwResponse", ~ {
       if (checkNumeric(multipleUploadData(), input$kwResponse)) {
         "The response variable must be numeric. Please select a column containing numerical data."
@@ -3977,12 +3965,12 @@ statInfrServer <- function(id) {
                                               input$inferenceType2 == 'Hypothesis Testing'))
     
     kwmulti_iv$condition(~ isTRUE(input$siMethod == 'Multiple' &&
-                                    input$kwFormat == 'Multiple' &&
+                                    input$multipleFormat == 'Multiple' &&
                                     input$multipleMethodChoice == 'kw' &&
                                     multipleUploadValid()))
     
     kwstacked_iv$condition(~ isTRUE(input$siMethod == 'Multiple' &&
-                                      input$kwFormat == 'Stacked' &&
+                                      input$multipleFormat == 'Stacked' &&
                                       input$multipleMethodChoice == 'kw' &&
                                       multipleUploadValid()))
     
@@ -3990,12 +3978,12 @@ statInfrServer <- function(id) {
                                          input$multipleMethodChoice %in% c('anova', 'kw')))
     
     anovamulti_iv$condition(~ isTRUE(input$siMethod == 'Multiple' &&
-                                       input$anovaFormat == 'Multiple' &&
+                                       input$multipleFormat == 'Multiple' &&
                                        input$multipleMethodChoice == 'anova' &&
                                        multipleUploadValid()))
     
     anovastacked_iv$condition(~ isTRUE(input$siMethod == 'Multiple' &&
-                                         input$anovaFormat == 'Stacked' &&
+                                         input$multipleFormat == 'Stacked' &&
                                          input$multipleMethodChoice == 'anova' &&
                                          multipleUploadValid()))
     
@@ -7168,8 +7156,8 @@ statInfrServer <- function(id) {
       
       results <- list()
       
-      if (input$anovaFormat == "Multiple") {
-        anovaData <- stack(multipleUploadData()[,input$anovaMultiColumns])
+      if (input$multipleFormat == "Multiple") {
+        anovaData <- stack(multipleUploadData()[,input$multipleColumns])
         factorCol <- "ind"
         factorNames <- levels(anovaData[,factorCol])
       } else {
@@ -7231,8 +7219,8 @@ statInfrServer <- function(id) {
       req(siValid())
       
       kwResults_func(
-        input$kwFormat,
-        input$kwMultiColumns,
+        input$multipleFormat,
+        input$multipleColumns,
         multipleUploadData(),
         input$kwFactors,
         input$kwResponse
@@ -8104,12 +8092,12 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       #### ---------------- One-way ANOVA Validation
       if(!anovamulti_iv$is_valid()) {
         validate(
-          need(length(input$anovaMultiColumns) >= 2, "Please select at least two columns (groups) to conduct the analysis."),
-          need(length(input$anovaMultiColumns) <= siMaxGroups, siTooManyColumnsMsg()),
+          need(length(input$multipleColumns) >= 2, "Please select at least two columns to conduct the analysis."),
+          need(length(input$multipleColumns) <= siMaxGroups, siTooManyColumnsMsg()),
           errorClass = "myClass")
         
         validate(
-          need(!checkNumeric(multipleUploadData(), input$anovaMultiColumns), 
+          need(!checkNumeric(multipleUploadData(), input$multipleColumns), 
                "Selected column(s) contain non-numeric data."),
           errorClass = "myClass"
         )
@@ -8118,11 +8106,11 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       if(!anovastacked_iv$is_valid()) {
         validate(
           need(!is.null(input$anovaResponse) && input$anovaResponse != '', "Please select a response variable."),
-          need(!is.null(input$anovaFactors) && input$anovaFactors != '', "Please select a factor column."),
+          need(!is.null(input$anovaFactors) && input$anovaFactors != '', "Please select a factor variable."),
           errorClass = "myClass")
         
         validate(
-          need(anovaStackedIsValid() == TRUE, "Please select different columns for the response variable and the factor column."),
+          need(anovaStackedIsValid() == TRUE, "Please select different columns for the response variable and the factor variable."),
           errorClass = "myClass")
         
         validate(
@@ -8134,27 +8122,17 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                "The response variable must be numeric. Please select a column containing numerical data."),
           errorClass = "myClass"
         )
-        
-        data <- multipleUploadData()[, input$anovaMultiColumns, drop = FALSE]
-        
-        validate(
-          need(
-            length(unique(unlist(data))) > 1,
-            "All values in the dataset are identical. The ANOVA test cannot be performed as there is no variance in the data."
-          ),
-          errorClass = "myClass"
-        )
       }
       
       #### ---------------- Kruskal-Wallis Test Validation    
       if(!kwmulti_iv$is_valid()) {
         validate(
-          need(length(input$kwMultiColumns) >= 2, "Please select at least two columns (groups) to conduct the analysis."),
+          need(length(input$multipleColumns) >= 2, "Please select at least two columns to conduct the analysis."),
           errorClass = "myClass"
         )
         
         validate(
-          need(!checkNumeric(multipleUploadData(), input$kwMultiColumns), 
+          need(!checkNumeric(multipleUploadData(), input$multipleColumns), 
                "Selected column(s) contain non-numeric data."),
           errorClass = "myClass"
         )
@@ -8163,14 +8141,15 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       if(!kwstacked_iv$is_valid()) {
         validate(
           need(!is.null(input$kwResponse) && input$kwResponse != '', "Please select a response variable."),
-          need(!is.null(input$kwFactors) && input$kwFactors != '', "Please select a factor column."),
+          need(!is.null(input$kwFactors) && input$kwFactors != '', "Please select a factor variable."),
           errorClass = "myClass"
         )
         
         validate(
-          need(kwStackedIsValid() == TRUE, "Please select different columns for the response variable and the factor column."),
+          need(kwStackedIsValid() == TRUE, "Please select different columns for the response variable and the factor variable."),
           errorClass = "myClass"
         )
+        
         validate(
           need(!checkNumeric(multipleUploadData(), input$kwResponse), 
                "The response variable must be numeric. Please select a column containing numerical data."),
@@ -11861,7 +11840,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           sprintf("\\(\\alpha = 1 - %.2f = %.2f\\)", ConfLvl(), alpha),
           br(), br(),
           
-          # df
+          # degrees of freedom
           printDegreesFreedom(df1, df2),
           
           # critical values 
@@ -11872,7 +11851,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                     1 - (alpha / 2), df2, df1, CI$F_upper),
           br(), br(),
           
-          # F stat calculation
+          # F statistic calculation
           printFStat(data$sd1, data$sd2, CI$F_statistic),
           
           br(), br(),
@@ -12017,7 +11996,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
     output$anovaOutput <- renderUI({
       req(siValid())
       
-      if(input$anovaFormat == "Multiple") {
+      if(input$multipleFormat == "Multiple") {
         anovaResults <- anovaOneWayResults()
         values <- anovaResults$data$values
       } else {
@@ -12164,8 +12143,8 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       
       anovaData <- multipleUploadData()
       
-      if(input$anovaFormat == "Multiple") {
-        anovaData <- stack(anovaData[, input$anovaMultiColumns])
+      if(input$multipleFormat == "Multiple") {
+        anovaData <- stack(anovaData[, input$multipleColumns])
         values <- anovaData$values
       } else {
         values <- anovaData[[input$anovaResponse]]
@@ -12554,7 +12533,6 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
     
     ## @Jacie debug_kw_state refers to nonexistent input$kwUserData.
     ## I recommend removing the diagnostic output or update it to use the actual shared upload input.
-    
     
     ### ------------ Chi-Square Test Outputs ------------------------------------------
     ## The chi-square and Fisher tables are sent again on every Calculate
@@ -13445,15 +13423,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           anovaDisplayState("raw")
           hide(id = "anovaUploadInputs")
           hide(id = "kwUploadInputs")
-          
-          freezeReactiveValue(input, "anovaMultiColumns")
-          updatePickerInput(
-            session = getDefaultReactiveDomain(),
-            inputId = "anovaMultiColumns",
-            choices = colnames(multipleUploadData()),
-            selected = character(0)
-          )
-          
+
           freezeReactiveValue(input, "anovaResponse")
           updateSelectizeInput(
             session = getDefaultReactiveDomain(),
@@ -13470,6 +13440,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
             selected = ""
           )
           
+          shinyjs::show(id = "multipleFormatInput")
           shinyjs::show(id = "anovaUploadInputs")
           goToUploadedDataTab("anovaTabset")
         }
@@ -13478,17 +13449,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
           kwDisplayState("raw")
           hide(id = "anovaUploadInputs")
           hide(id = "kwUploadInputs")
-          
-          updateRadioButtons(session, "kwFormat", selected = "Multiple")
-          
-          freezeReactiveValue(input, "kwMultiColumns")
-          updatePickerInput(
-            session = getDefaultReactiveDomain(),
-            inputId = "kwMultiColumns",
-            choices = colnames(multipleUploadData()),
-            selected = character(0)
-          )
-          
+
           freezeReactiveValue(input, "kwResponse")
           updateSelectizeInput(
             session = getDefaultReactiveDomain(),
@@ -13505,10 +13466,30 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
             selected = ""
           )
           
+          shinyjs::show(id = "multipleFormatInput")
           shinyjs::show(id = "kwUploadInputs")
           goToUploadedDataTab("kwTabset")
         }
       }
+    }, "Could not process the uploaded file"))
+    
+    observeEvent(list(input$multipleUserData, input$multipleSheet), priority = 9, siReportErrors({
+      req(input$multipleUserData)
+      
+      ext <- tolower(tools::file_ext(input$multipleUserData$name))
+      if (ext %in% c("xls", "xlsx") && !isTruthy(input$multipleSheet)) {
+        return()
+      }
+      
+      req(multipleUploadValid())
+      
+      freezeReactiveValue(input, "multipleColumns")
+      updatePickerInput(
+        session = session,
+        inputId = "multipleColumns",
+        choices = colnames(multipleUploadData()),
+        selected = character(0)
+      )
     }, "Could not process the uploaded file"))
     
     ## ignoreInit: at start-up the dimension is 2 x 2 (Fisher already enabled)
@@ -13843,10 +13824,9 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       updateSelectizeInput(session, "signedRankUpl2", selected = "")
       updateSelectizeInput(session, "twoPopVarUplSample1", selected = "")
       updateSelectizeInput(session, "twoPopVarUplSample2", selected = "")
-      updatePickerInput(session, "anovaMultiColumns", selected = character(0))
       updateSelectizeInput(session, "anovaResponse", selected = "")
       updateSelectizeInput(session, "anovaFactors", selected = "")
-      updatePickerInput(session, "kwMultiColumns", selected = character(0))
+      updatePickerInput(session, "multipleColumns", selected = character(0))
       updateSelectizeInput(session, "kwResponse", selected = "")
       updateSelectizeInput(session, "kwFactors", selected = "")
       updatePickerInput(session,"indMeansPlots",selected = c("indMeansBoxplot", "indMeansQQPlot"))
