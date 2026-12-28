@@ -230,6 +230,12 @@ kruskalWallisHT <- function(kwResults_output, kwSigLvl_input) {
     step3 <- 3 * (totalCount + 1)
     kwTstat <- step2-step3
     
+    tie_sizes <- rle(sort(kwData$values))$lengths   # size of each set of equal values
+    has_ties  <- any(tie_sizes > 1)
+    cf <- 1 - sum(tie_sizes^3 - tie_sizes) / (totalCount^3 - totalCount)
+    # message("ties: ", has_ties, " | cf: ", sprintf("%.6f", cf),
+    #         " | H: ", round(kwTstat, 4), " | H/cf: ", round(kwTstat / cf, 4))
+    
     data <- kwResults_output()$test
     kw_pv <- data$p.value
     kw_pv_rounded <- as.numeric(round(kw_pv, 4))
@@ -248,6 +254,27 @@ kruskalWallisHT <- function(kwResults_output, kwSigLvl_input) {
     sum_parts <- sapply(seq_along(actual_groups), function(i) {
       sprintf("\\frac{(%.1f)^2}{%d}", group_sums_clean[i], group_n_clean[i])
     })
+    
+    h_formula <- "\\frac{12}{n(n + 1)}\\sum_{j = 1}^{k}\\frac{R_j^2}{n_j} - 3(n + 1)"
+    h_numbers <- sprintf("\\frac{12}{%d(%d + 1)}\\left(%s\\right) - 3(%d + 1)",
+                         totalCount, totalCount,
+                         paste(sum_parts, collapse = " + "), totalCount)
+    
+    test_stat_ui <- if (has_ties) {
+      tagList(
+        p(sprintf("\\( \\displaystyle \\begin{aligned} H &= %s \\\\[14pt] &= %s \\\\[14pt] &= %.4f \\end{aligned} \\)",
+                  h_formula, h_numbers, kwTstat)),
+        br(),
+        p(sprintf("\\( \\displaystyle H_{corrected} = \\dfrac{H}{cf} = \\dfrac{%.4f}{%.6f} = %.4f \\)",
+                  kwTstat, cf, data$statistic)),
+        br(),
+        p("\\( cf = 1 - \\dfrac{\\sum (t^3 - t)}{n^3 - n} \\), where \\( t \\) is the number of observations in each set of ties."),
+        helpText("* Note: Tied values were given the average of their ranks, so H is divided by the correction factor for ties (cf).")
+      )
+    } else {
+      p(sprintf("\\( \\displaystyle \\begin{aligned} H &= %s \\\\[14pt] &= %s \\\\[14pt] &= %.4f \\end{aligned} \\)",
+                h_formula, h_numbers, data$statistic))
+    }
     
     withMathJax(
       tagList(
@@ -270,20 +297,7 @@ kruskalWallisHT <- function(kwResults_output, kwSigLvl_input) {
           br(),
           p(tags$b("Test Statistic:")),
           
-          if(!is.na(kw_test_rounded_comparison) && !is.na(kw_test_rounded) && kw_test_rounded_comparison != kw_test_rounded){
-            sprintf("\\( H_{corrected} = \\")
-          }
-          else{
-            sprintf("\\( H = \\")
-          },
-          sprintf("\\frac{12}{n(n + 1)}\\sum_{j = 1}^{k}\\frac{R_j^2}{n_j} - 3(n + 1) \\)"), 
-          sprintf("\\( = \\frac{12}{%d(%d + 1)}\\left(%s\\right) - 3(%d + 1) \\)",
-                  totalCount, totalCount, paste(sum_parts, collapse = " + "), totalCount), 
-          sprintf("\\( = %s \\)", kw_test_rounded_comparison),
-          br(), 
-          if (!is.na(kw_test_rounded_comparison) && !is.na(kw_test_rounded) && kw_test_rounded_comparison != kw_test_rounded){
-            helpText("* Note: The average of data points was used in the case of a tie while calculating the rank score and a correction was performed.")
-          },
+          test_stat_ui,
           
           br(), 
           
