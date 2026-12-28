@@ -59,7 +59,7 @@ tukey_ui <- function(res) {
   withMathJax(tagList(
     p(tags$b(sprintf("Simultaneous %s%% Confidence Interval", 100 * (1 - res$alpha)))),
     p("For \\( (\\mu_i - \\mu_j) \\):"),
-    p(style = indent, sprintf("\\( \\displaystyle (\\bar{x}_i - \\bar{x}_j) \\pm %s \\, SE_{ij} \\)", q_sym)),
+    p(style = indent, sprintf("\\( \\displaystyle CI = (\\bar{x}_i - \\bar{x}_j) \\pm \\left( %s \\cdot SE_{ij} \\right) \\)", q_sym)),
     p("where"),
     tags$ul(
       tags$li(style = space, "\\( SE_{ij} = \\sqrt{\\dfrac{MSW}{2}\\left(\\dfrac{1}{n_i}+\\dfrac{1}{n_j}\\right)} \\) is the standard error used with the studentized range, for groups \\( i \\) and \\( j \\)."),
@@ -147,7 +147,7 @@ bonferroni_ui <- function(res) {
     p(tags$b(sprintf("Simultaneous Confidence Intervals (at least %s%%)",
                      100 * (1 - res$alpha)))),
     p("For \\( (\\mu_i - \\mu_j) \\):"),
-    p(style = indent, sprintf("\\( \\displaystyle (\\bar{x}_i - \\bar{x}_j) \\pm %s \\, SE_{ij} \\)", t_sym)),
+    p(style = indent, sprintf("\\( \\displaystyle CI = (\\bar{x}_i - \\bar{x}_j) \\pm \\left( %s \\cdot SE_{ij} \\right) \\)", t_sym)),
     p(tags$b("Hypothesis Test")),
     p("For each pair of groups \\( i \\) and \\( j \\):"),
     p("\\( H_0: \\mu_i = \\mu_j \\)", tags$br(),
