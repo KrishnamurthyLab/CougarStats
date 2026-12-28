@@ -2276,31 +2276,30 @@ statInfrUI <- function(id) {
                                         br()
                                       ) # Ranked Results by Group
                                     ), # Tabset
+                                    
                                     tabPanel(
                                       id = ns("signedRankGraphs"),
                                       title = "Graphs",
+                                      
+                                      # Q-Q Plot of the Difference
                                       conditionalPanel(
                                         ns = ns,
-                                        condition = "input.popuParameters == 'Wilcoxon Signed Rank Test' && input.signedRankQQPlot == 1",
+                                        condition = "input.signedRankQQPlot == 1",
                                         
-                                        # Q-Q Plot of the Difference
-                                        conditionalPanel(
-                                          ns = ns,
-                                          condition = "input.popuParameters == 'Wilcoxon Signed Rank Test' && input.signedRankQQPlot == 1",
-                                          titlePanel("Q-Q Plot of the Difference (d)"), 
-                                          br(),
-                                          plotOptionsMenuUI(
-                                            id = ns("signedRankQQ"),
-                                            plotType = "QQ Plot",
-                                            title = "Q-Q Plot of the Difference (d)",
-                                            xlab = "Normal Quantiles",
-                                            ylab = "Differences (d)",
-                                            includeFlip = FALSE), 
-                                          plotOutput(ns("signedRankQQ")),
-                                          br()
-                                        )
+                                        titlePanel("Q-Q Plot of the Difference (d)"), 
+                                        br(),
+                                        plotOptionsMenuUI(
+                                          id = ns("signedRankQQ"),
+                                          plotType = "QQ Plot",
+                                          title = "Q-Q Plot of the Difference (d)",
+                                          xlab = "Normal Quantiles",
+                                          ylab = "Differences (d)",
+                                          includeFlip = FALSE), 
+                                        plotOutput(ns("signedRankQQ")),
+                                        br()
                                       )
                                     ),
+
                                     tabPanel(
                                       id    = ns("signedRankUploadData"),
                                       title = "Uploaded Data",
@@ -6186,8 +6185,7 @@ statInfrServer <- function(id) {
 
     ConfLvl <- reactive({
       
-      ## MAYBE FIXME: the inputId siMethod has no choiceValue 'n'... it has
-      ## choice values 1, 2, Multiple, and Categorical.
+      ## Acts as a NULL guard: there is no 'n' choice, so any selected method passes.
       req(input$siMethod != 'n')
       
       if(input$siMethod == '1') {
@@ -6214,7 +6212,6 @@ statInfrServer <- function(id) {
       }
       
       ## B.C. NOTE: all of the above could be replaced with the following.
-      ## req(input$siMethod != NULL)
       ## if (input$siMethod %in% c(1, 2))
       ##   confLvl <- switch(input$confidenceLevel,
       ##                     "90%" = 0.90,
