@@ -5014,7 +5014,9 @@ statInfrServer <- function(id) {
                       fill = NA) +
         theme_void() +
         scale_y_continuous(breaks = NULL) +
-        ylab("") + xlab("Z") +
+        ylab("") +
+        xlab("Z") +
+        
         geom_segment(data = filter(df, x %in% c(0)),
                      aes(x = x, xend = x, y = 0, yend = y),
                      linetype = "dotted",
@@ -5097,6 +5099,7 @@ statInfrServer <- function(id) {
         scale_y_continuous(breaks = NULL) +
         ylab("") +
         xlab("t") +
+        
         geom_segment(data = filter(df, x %in% c(0)),
                      aes(x = x, xend = x, y = 0, yend = y),
                      linetype = "dotted",
@@ -12065,14 +12068,16 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       
       cv <- round(qf(1 - sigLvl, df1 = data[1,"Df"], df2 = data[2,"Df"]), 4)
       
-      #xSeq <- c(seq(0, 15, length.out = 75), cv, anovaF)
-      
       xMax <- max(min(qf(0.999, data[1,"Df"], data[2,"Df"]), 15), 1.15 * anovaF, 1.25 * cv)
-      xSeq <- c(seq(0, xMax, length.out = 200), cv, anovaF)
+      xSeq <- c(seq(0, xMax, length.out = 500), cv, anovaF)
       
       rrLabel <- c((cv + max(xSeq))/2)
       x_vector <- sort(c(xSeq, rrLabel))
       p_vector <- df(x_vector, df1 = data[1,"Df"], df2 = data[2,"Df"])
+      
+      near <- abs(anovaF - cv) < 0.05 * max(xSeq)
+      yStart <- if (near) 0.25 * max(p_vector[is.finite(p_vector)]) else
+        df(cv, df1 = data[1,"Df"], df2 = data[2,"Df"])
       
       anova_dataframe <- distinct(data.frame(x = x_vector, y = p_vector))
       cv_dataframe <- filter(anova_dataframe, x %in% cv)
@@ -12085,6 +12090,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         stat_function(fun = df,
                       args = list(df1 = data[1,"Df"], df2 = data[2,"Df"]),
                       geom = "Density",
+                      n = 2000,
                       fill = NA) +
         shadeHtArea(anova_dataframe, cv, "greater") +
         geom_segment(data = filter(anova_dataframe, y %in% max(p_vector)),
@@ -12106,7 +12112,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                      linewidth = 1.5,
                      color='#023B70') +
         geom_text(data = cv_dataframe,
-                  aes(x = x, y = 0, label = x),
+                  aes(x = x, y = 0, label = sprintf("%.4f", x)),
                   size = 14 / .pt,
                   fontface = "bold",
                   nudge_y = -.03,
@@ -12117,22 +12123,26 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                      linewidth = 1.25,
                      color='#BD130B') +
         geom_text(data = ts_dataframe,
-                  aes(x = x, y = y, label = x),
+                  aes(x = x, y = y, label = sprintf("%.4f", x)),
                   size = 14 / .pt,
                   fontface = "bold",
                   nudge_y = .075,
                   check_overlap = TRUE) +
 
-        geom_text(data = rrLabelDF,
-                  aes(x = x, y = y, label = "RR"),
-                  size = 16 / .pt,
-                  fontface = "bold",
-                  vjust = -4,
-                  check_overlap = TRUE) +
+        annotate("segment", x = cv, xend = cv, 
+                 y = yStart, 
+                 yend = Inf,
+                 linetype = "dashed", colour = "#023B70", alpha = 0.5) +
+        annotate("text", x = cv, y = Inf, label = "\u2190 AR  ",
+                 hjust = 1, vjust = 2, size = 14 / .pt, fontface = "bold") +
+        annotate("text", x = cv, y = Inf, label = "  RR \u2192",
+                 hjust = 0, vjust = 2, size = 14 / .pt, fontface = "bold") +
+
         theme_void() +
         ylab("") +
         xlab("F") +
-        scale_y_continuous(breaks = NULL) +
+        scale_y_continuous(breaks = NULL,
+                           expand = expansion(mult = c(0.05, 0.12))) +
         theme(axis.title.x = element_text(size = 20,
                                           family = "serif",
                                           face = "bold.italic"))
@@ -12615,7 +12625,8 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       PrintChiSqTest()
     })
     
-    output$chiSqPlot <- renderPlot({ ###### chisq plot ----
+    ###### Chi-Square plot ----
+    output$chiSqPlot <- renderPlot({ 
       data <- chiSqResults()
       chisq_df <- data$Results$parameter
       chisq_ts <- round(data$Results$statistic, 4)
@@ -12631,7 +12642,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       
       cv <- round(qchisq(1 - sigLvl, df = chisq_df), 4)
 
-      xSeq <- c(seq(0, 15, length.out = 75), cv, chisq_ts)
+      xSeq <- c(seq(0, 15, length.out = 500), cv, chisq_ts)
       rrLabel <- c((cv + max(xSeq))/2)
       x_vector <- sort(c(xSeq, rrLabel))
       p_vector <- dchisq(x_vector, df = chisq_df)
