@@ -445,12 +445,12 @@ kruskalWallisPlot <- function(kwResults_output, kwSigLvl_input) {
                 fontface = "bold",
                 nudge_y = .075,
                 check_overlap = TRUE) +
-      geom_text(data = arLabelDF,
-                aes(x = x, y = 0, label = "A R"),
-                size = 16 / .pt,
-                fontface = "bold",
-                vjust = -5,
-                check_overlap = TRUE) +
+      # geom_text(data = arLabelDF,
+      #           aes(x = x, y = 0, label = "A R"),
+      #           size = 16 / .pt,
+      #           fontface = "bold",
+      #           vjust = -5,
+      #           check_overlap = TRUE) +
       geom_text(data = rrLabelDF,
                 aes(x = x, y = y, label = "R R"),
                 size = 16 / .pt,
