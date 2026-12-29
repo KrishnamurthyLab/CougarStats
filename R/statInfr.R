@@ -12068,20 +12068,23 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
       
       cv <- round(qf(1 - sigLvl, df1 = data[1,"Df"], df2 = data[2,"Df"]), 4)
       
-      xMax <- max(min(qf(0.999, data[1,"Df"], data[2,"Df"]), 15), 1.15 * anovaF, 1.25 * cv)
-      xSeq <- c(seq(0, xMax, length.out = 500), cv, anovaF)
+      offScale <- anovaF > 15 * cv                # statistic too far out to draw to scale
+      tsX  <- if (offScale) 4 * cv else anovaF    # where the red line is drawn
+      xEnd <- if (offScale) 4.5 * cv else
+        max(min(qf(0.999, data[1,"Df"], data[2,"Df"]), 15), 1.15 * anovaF, 1.25 * cv)
+      xSeq <- c(seq(0, xEnd, length.out = 1000), cv, tsX)
       
       rrLabel <- c((cv + max(xSeq))/2)
       x_vector <- sort(c(xSeq, rrLabel))
       p_vector <- df(x_vector, df1 = data[1,"Df"], df2 = data[2,"Df"])
       
-      near <- abs(anovaF - cv) < 0.05 * max(xSeq)
+      near <- abs(tsX - cv) < 0.05 * max(xSeq)
       yStart <- if (near) 0.25 * max(p_vector[is.finite(p_vector)]) else
         df(cv, df1 = data[1,"Df"], df2 = data[2,"Df"])
       
       anova_dataframe <- distinct(data.frame(x = x_vector, y = p_vector))
       cv_dataframe <- filter(anova_dataframe, x %in% cv)
-      ts_dataframe <- filter(anova_dataframe, x %in% anovaF)
+      ts_dataframe <- filter(anova_dataframe, x %in% tsX)
       rrLabelDF <- filter(anova_dataframe, x %in% rrLabel)
       arLabelDF <- filter(anova_dataframe, y %in% max(p_vector))
       
@@ -12123,7 +12126,7 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
                      linewidth = 1.25,
                      color='#BD130B') +
         geom_text(data = ts_dataframe,
-                  aes(x = x, y = y, label = sprintf("%.4f", x)),
+                  aes(x = x, y = y, label = sprintf("%.4f", anovaF)),
                   size = 14 / .pt,
                   fontface = "bold",
                   nudge_y = .075,
@@ -12138,6 +12141,9 @@ To resolve: Verify your input data. If success rates are truly 100% across both 
         annotate("text", x = cv, y = Inf, label = "  RR \u2192",
                  hjust = 0, vjust = 2, size = 14 / .pt, fontface = "bold") +
 
+        (if (offScale) annotate("text", x = 3.25 * cv, y = 0, label = "//",
+                                size = 7, fontface = "bold")) +
+        
         theme_void() +
         ylab("") +
         xlab("F") +
