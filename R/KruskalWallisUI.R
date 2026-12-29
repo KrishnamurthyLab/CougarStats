@@ -134,7 +134,11 @@ PrintKWFactorTable <- function(kwResults_output) {
   numGroups <- kwResults_output()$numFactor
   factorCol <- kwResults_output()$factorCol
   factorNames <- kwResults_output()$factorNames
-  colNames <- c("Factor", "Sample Size", "Sample Mean", "Sample Standard Deviation")
+  colNames <- c("Factor", "Sample Size", "Sample Median", "Sample Mean", "Sample Variance", "Sample Standard Deviation",
+                "Rank Sum", "Mean Rank")
+  
+  # ranks are assigned across all groups combined (ties get the average rank)
+  globalRanks <- rank(kwData$values, na.last = "keep", ties.method = "average")
   
   headers = htmltools::withTags(table(
     class = 'display',
@@ -143,7 +147,7 @@ PrintKWFactorTable <- function(kwResults_output) {
         th(colNames[1],
            style = "border: 1px solid rgba(0, 0, 0, 0.15);
                   border-bottom: 1px solid rgba(0, 0, 0, 0.3);"),
-        lapply(colNames[2:4], th,
+        lapply(colNames[-1], th,
                style = 'border-right: 1px solid rgba(0, 0, 0, 0.15);
                       border-top: 1px solid rgba(0, 0, 0, 0.15);')
       )
@@ -153,19 +157,24 @@ PrintKWFactorTable <- function(kwResults_output) {
   factor_df <- data.frame()
   
   for(group in 1:numGroups) {
-    groupData <- as.data.frame(kwData[kwData$ind == factorNames[group],])
+    inGroup <- which(kwData$ind == factorNames[group])
+    groupData <- as.data.frame(kwData[inGroup, ])
     
     factor_df <- rbind(factor_df, data.frame(
       "Sample Size" = length(groupData[,factorCol]),
+      "Sample Median" = median(groupData[,"values"]),
       "Sample Mean" = mean(groupData[,"values"]),
-      "Sample Standard Deviation" = sd(groupData[,"values"])
+      "Sample Variance" = var(groupData[,"values"]),
+      "Sample Standard Deviation" = sd(groupData[,"values"]),
+      "Rank Sum" = sum(globalRanks[inGroup]),
+      "Mean Rank" = mean(globalRanks[inGroup])
     ))
   }
   
   rownames(factor_df) <- factorNames
   
   ftable <- datatable(factor_df,
-                      class = 'cell-border stripe',
+                      class = 'cell-border stripe compact',
                       container = headers,
                       options = list(
                         dom = 't',
@@ -174,21 +183,25 @@ PrintKWFactorTable <- function(kwResults_output) {
                         searching = FALSE,
                         paging = FALSE,
                         autoWidth = FALSE,
-                        scrollX = TRUE,
+                        scrollX = FALSE,
                         columnDefs = list(list(className = 'dt-center',
-                                               targets = 0:3),
-                                          list(width = '150px',
-                                               targets = 0:3))
+                                               targets = 0:7))
                       ),
                       selection = "none",
                       escape = FALSE,
                       filter = "none"
   ) %>% formatRound(columns = 1,
                     digits = 0
-  ) %>% formatRound(columns = 2:3,
+  ) %>% formatRound(columns = 2:5,
+                    digits = 4
+  ) %>% formatRound(columns = 6,
+                    digits = 1,
+                    mark = ""
+  ) %>% formatRound(columns = 7,
                     digits = 4
   ) %>% formatStyle(columns = c(0),
-                    fontWeight = 'bold'
+                    fontWeight = 'bold',
+                    whiteSpace = 'nowrap'
   )
   
   return(ftable)
@@ -299,7 +312,10 @@ kruskalWallisHT <- function(kwResults_output, kwSigLvl_input) {
           
           test_stat_ui,
           
-          br(), 
+          br(),
+          
+          p(HTML("where <i>n</i> is the total sample size and <i>k</i> is the number of independent groups.")),
+          br(),
           
           p(tags$b("Using P-value method: ")),
           sprintf("\\(P = P(\\chi^2 \\geq %s) = %s\\)", kw_test_rounded_comparison, kw_pv_rounded),

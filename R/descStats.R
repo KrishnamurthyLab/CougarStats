@@ -348,10 +348,9 @@ descStatsUI <- function(id) {
                             title    = "Boxplot"),
                       
                           plotOutput(ns("dsBoxplot"), height = "400px", width = "auto"),
-                          # If you also want the graph smaller on screen, add width = "85%"
-                          br(),
+                          # set width = "85%" for the graph to appear smaller on screen
+                          uiOutput(ns("dsOutlierNote")),
                           boxplotDisclaimer,
-                          br(),
                           hr()
                         ), # Boxplot
                     
@@ -368,7 +367,6 @@ descStatsUI <- function(id) {
                             ylab = "Frequency"),
                           plotOutput(ns("dsHistogram"), height = "400px"),
                           # If you also want the graph smaller on screen, add width = "85%"
-                          br(),
                           hr()
                         ) # Histogram
                       ), # numeric graphs
@@ -1181,7 +1179,7 @@ descStatsServer <- function(id) {
         if (n <= 1000) return(reactable(data, ..., pagination = FALSE))
         reactable(data, ..., pagination = TRUE, defaultPageSize = 100,
                   showPageSizeOptions = TRUE,
-                  pageSizeOptions = unique(c(25, 50, 100, 250, 500, 1000, n)))
+                  pageSizeOptions = unique(c(25, 50, 100, n)))
       }
       
       dsReactable(
@@ -1389,9 +1387,7 @@ descStatsServer <- function(id) {
         br()
       )
     })
-    
-    
-    
+
     #---------------- #
     #### Plot sizes ----
     #---------------- #
@@ -1429,9 +1425,32 @@ descStatsServer <- function(id) {
                     input[["dsBoxplot-Flip"]],
                     input[["dsBoxplot-OutlierLabels"]])
       
-      
     }, height = function() {GetPlotHeight(input[["dsBoxplot-Height"]], input[["dsBoxplot-HeightPx"]], ui = FALSE)},
        width = function() {GetPlotWidth(input[["dsBoxplot-Width"]], input[["dsBoxplot-WidthPx"]], ui = FALSE)})
+    
+    output$dsOutlierNote <- renderUI({
+      out <- custom_box_stats(getCalc()$dat)$outliers[[1]]
+      
+      if (length(out) == 0) {
+        return(p("No potential outliers were detected."))
+      }
+      
+      counts <- table(out)                 # distinct values, in increasing order
+      times  <- as.integer(counts)
+      items  <- ifelse(times > 1,
+                       sprintf("%s (%d times)", names(counts), times),
+                       names(counts))
+      
+      # keep the note short when there are many distinct outliers
+      if (length(items) > 10) {
+        items <- c(items[1:10], sprintf("and %d more values", length(items) - 10))
+      }
+      
+      p(tags$strong(sprintf("Potential outliers (%d %s):", length(out),
+                            if (length(out) == 1) "observation" else "observations")),
+        paste0(paste(items, collapse = ", "), "."),
+        if (any(times > 1)) "Each dot can represent more than one observation.")
+    })
     
     #------------------ #
     #### Histogram ----

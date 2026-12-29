@@ -1975,7 +1975,7 @@ statInfrUI <- function(id) {
                           title = "Boxplot"),
                         plotOutput(ns("oneMeanBoxplot"), height = "400px", width = "auto"),
                         boxplotDisclaimer,
-                        br()
+                        hr()
                       ),
                       conditionalPanel(
                         ns = ns,
@@ -2100,7 +2100,7 @@ statInfrUI <- function(id) {
                         br(),
                         plotOutput(ns("oneSDBoxplot"), height = "400px", width = "auto"),
                         boxplotDisclaimer,
-                        br(), br()
+                        hr()
                       ),
                       
                       conditionalPanel(
@@ -2186,7 +2186,7 @@ statInfrUI <- function(id) {
                                           title = "Side-by-side Boxplot"),
                                         plotOutput(ns("indMeansBoxplot"), height = "400px", width = "auto"),
                                         boxplotDisclaimer,
-                                        br(), br()
+                                        hr()
                                       ),
                                       
                                       conditionalPanel(
@@ -2487,7 +2487,7 @@ statInfrUI <- function(id) {
                                           ),
                                           plotOutput(ns("sidebysidewRankSum")),
                                           boxplotDisclaimer,
-                                          br(), br()
+                                          hr()
                                         ),
                                         
                                         # Q-Q Plots
@@ -2572,7 +2572,7 @@ statInfrUI <- function(id) {
                                         ),
                                         plotOutput(ns("twoPopVarBoxplot"), height = "400px", width = "auto"),
                                         boxplotDisclaimer,
-                                        br(), br()
+                                        hr()
                                       ),
                                       
                                       conditionalPanel(
@@ -2641,7 +2641,6 @@ statInfrUI <- function(id) {
                         plotType = "Boxplot",
                         title    = "Side-by-side Boxplot"),
                       plotOutput(ns("anovaBoxplot"), height = "400px", width = "auto"),
-                      br(), br(),
                       boxplotDisclaimer,
                       hr()
                     ),
@@ -2767,7 +2766,6 @@ statInfrUI <- function(id) {
                         title    = "Side-by-side Boxplot"
                       ),
                       plotOutput(ns("kwBoxplot"), height = "400px", width = "auto"),
-                      br(), br(),
                       boxplotDisclaimer,
                       hr()
                     ),
@@ -5338,7 +5336,6 @@ statInfrServer <- function(id) {
 
     PrintANOVAFormula <- function() {
       tagList(
-        #br(),
         p(tags$b("Numerical Summaries:")),
         DTOutput(session$ns("oneWayFactorTable"), width = '600px'),
         br(), br(),
@@ -5351,7 +5348,7 @@ statInfrServer <- function(id) {
         p(tags$b("ANOVA Table:")),
         uiOutput(session$ns("oneWayAnovaTable"), width = '900px'),
         ## uiOutput(session$ns("oneWayAnovaTableHTML"), width = '900px'),
-        br(), #br(),
+        br(),
         p(tags$b("Test Statistic:")),
         formatLaTeXBigOrSmallNumbers(
           sprintf("\\( F = \\dfrac{MSB}{MSE} = \\dfrac{%.4f}{%.4f} = %.4f \\)",
@@ -5368,7 +5365,8 @@ statInfrServer <- function(id) {
       numGroups <- anovaOneWayResults()$numFactors
       groupCol <- anovaOneWayResults()$factorCol
       groupNames <- anovaOneWayResults()$factorNames
-      colNames <- c("Factor", "Sample Size", "Sample Mean", "Sample Standard Deviation")
+      colNames <- c("Factor", "Sample Size", "Sample Mean", "Sample Variance",
+                    "Sample Standard Deviation")
       
       headers = htmltools::withTags(table(
         class = 'display',
@@ -5377,7 +5375,7 @@ statInfrServer <- function(id) {
             th(colNames[1],
                style = "border: 1px solid rgba(0, 0, 0, 0.15);
                       border-bottom: 1px solid  rgba(0, 0, 0, 0.3);"),
-            lapply(colNames[2:4], th,
+            lapply(colNames[2:5], th,
                    style = 'border-right: 1px solid rgba(0, 0, 0, 0.15);
                           border-top: 1px solid rgba(0, 0, 0, 0.15);')
           )
@@ -5390,6 +5388,7 @@ statInfrServer <- function(id) {
         groupData <- as.data.frame(anovaData[anovaData$ind == groupNames[group],])
         factor_df <- rbind(factor_df, data.frame("Sample Size" = length(groupData[,groupCol]),
                                                  "Sample Mean" = mean(groupData[,"values"]),
+                                                 "Sample Variance" = var(groupData[,"values"]),
                                                  "Sample Standard Deviation" = sd(groupData[,"values"])))
       }
       
@@ -5407,16 +5406,16 @@ statInfrServer <- function(id) {
                             autoWidth = FALSE,
                             scrollX = TRUE,
                             columnDefs = list(list(className = 'dt-center',
-                                                   targets = 0:3),
+                                                   targets = 0:4),
                                               list(width = '150px',
-                                                   targets = 0:3))
+                                                   targets = 0:4))
                           ),
                           selection = "none",
                           escape = FALSE,
                           filter = "none"
       ) %>% formatRound(columns = 1,
                         digits = 0
-      ) %>% formatRound(columns = 2:3,
+      ) %>% formatRound(columns = 2:4,
                         digits = 4
       ) %>% formatStyle(columns = c(0),
                         fontWeight = 'bold'
@@ -5452,8 +5451,8 @@ statInfrServer <- function(id) {
       colNames <- c("df", "Sum of Squares (SS)", "Mean Square (MS)", "F-ratio", "P-Value")
       
       tags$table(
-        class = "table table-bordered",
-        style = "width: auto; white-space: nowrap; text-align: center;",
+        class = "table table-bordered table-sm table-condensed anova-formulas",
+        style = "width: auto; white-space: nowrap; text-align: center; font-size: 90%;",
         tags$thead(
           tags$tr(
             tags$th("Sources of Variation"),
